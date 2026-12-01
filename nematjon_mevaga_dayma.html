@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="uz" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Nematjon mevaga dayma — Aqlli Taomnoma va Byudjet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6BBF24;
+            --accent-hover: #5AA81C;
+            --accent-soft: #ECFCCB;
+            --accent-soft-dark: rgba(107, 191, 36, 0.16);
+            --accent-text: #3F7D10;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #F7F8F4;
+            color: #1E293B;
+        }
+        .dark body {
+            background-color: #0E1217;
+            color: #F1F5F9;
+        }
+        .bg-accent { background-color: var(--accent); }
+        .bg-accent:hover { background-color: var(--accent-hover); }
+        .text-accent { color: var(--accent); }
+        .text-accent-strong { color: var(--accent-text); }
+        .dark .text-accent-strong { color: var(--accent); }
+        .bg-accent-soft { background-color: var(--accent-soft); }
+        .dark .bg-accent-soft { background-color: var(--accent-soft-dark); }
+        .border-accent { border-color: var(--accent); }
+
+        /* NeatEat smooth green range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #E5E7EB;
+            outline: none;
+        }
+        .dark input[type="range"] { background: #334155; }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeUp 0.22s ease-out forwards; }
+
+        @keyframes orbitSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes orbitCounterSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+        .orbit-ring { animation: orbitSpin 12s linear infinite; }
+        .orbit-item { animation: orbitCounterSpin 12s linear infinite; }
+
+        .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    </style>
+</head>
+<body class="min-h-screen transition-colors duration-200">
+
+    <!-- ==================== 1. AUTH SCREEN ==================== -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl border border-[#E5E7EB] dark:border-slate-800 shadow-sm p-6 sm:p-8 animate-fade">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-accent flex items-center justify-center shadow-sm mb-3">
+                    <svg class="w-10 h-10 text-white" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 10.5C18 6 22 3.5 26.5 4C26 8.5 23.5 11 18 10.5Z" fill="white" fill-opacity="0.95"/>
+                        <path d="M18 12C12 12 7.5 16.5 7.5 22.2C7.5 28 11.8 32 18 32C24.2 32 28.5 28 28.5 22.2C28.5 16.5 24 12 18 12Z" fill="white"/>
+                        <path d="M13 21.5C13 18.8 15 16.8 17.6 16.8" stroke="#6BBF24" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-tight">Nematjon mevaga dayma</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Byudjetga mos haftalik taomnoma va xaridlar</p>
+            </div>
+
+            <div class="grid grid-cols-2 bg-[#F7F8F4] dark:bg-slate-800 p-1 rounded-2xl text-xs font-bold mb-5">
+                <button id="auth-tab-login" onclick="setAuthMode('login')" class="py-2.5 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs transition">Kirish</button>
+                <button id="auth-tab-register" onclick="setAuthMode('register')" class="py-2.5 rounded-xl text-slate-500 dark:text-slate-400 transition">Ro‘yxatdan o‘tish</button>
+            </div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <div id="auth-name-wrap" class="hidden">
+                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Ismingiz</label>
+                    <input id="auth-name" type="text" placeholder="Nematjon" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 focus:border-accent outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Login yoki Email</label>
+                    <input id="auth-login" type="text" required placeholder="nematjon@mail.uz" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 focus:border-accent outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Parol</label>
+                    <div class="relative">
+                        <input id="auth-pass" type="password" required minlength="4" placeholder="••••••••" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 focus:border-accent outline-none text-sm">
+                        <button type="button" onclick="togglePassVis('auth-pass', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs p-1">👁️</button>
+                    </div>
+                </div>
+
+                <div id="auth-err" class="hidden text-xs font-medium text-rose-600 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 rounded-xl px-3 py-2"></div>
+
+                <button id="auth-submit" type="submit" class="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm transition shadow-sm">Kirish</button>
+            </form>
+
+            <div class="mt-4 pt-4 border-t border-[#E5E7EB] dark:border-slate-800">
+                <button type="button" onclick="loginDemo()" class="w-full py-3 rounded-2xl bg-accent-soft text-accent-strong font-bold text-xs hover:opacity-90 transition">
+                    ⚡ Demo kirish (Tezkor sinov) →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. 12-STEP NEATEAT ONBOARDING WIZARD ==================== -->
+    <div id="wizard-screen" class="hidden min-h-screen flex-col bg-[#F7F8F4] dark:bg-[#0E1217]">
+        <!-- Top Progress Header -->
+        <div class="sticky top-0 z-20 bg-[#F7F8F4]/95 dark:bg-[#0E1217]/95 backdrop-blur-md px-4 pt-3 pb-2 border-b border-[#E5E7EB]/60 dark:border-slate-800">
+            <div class="max-w-lg mx-auto">
+                <div class="flex items-center justify-between mb-2">
+                    <button id="wiz-back-btn" onclick="wizPrev()" class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 flex items-center justify-center text-sm font-bold shadow-2xs">←</button>
+                    <div class="flex items-center gap-1.5 font-extrabold text-sm">
+                        <span class="w-6 h-6 rounded-lg bg-accent flex items-center justify-center text-white text-xs">🍏</span>
+                        <span>Nematjon mevaga dayma</span>
+                    </div>
+                    <button onclick="finishWizardNow()" class="text-xs font-semibold text-slate-400 hover:text-slate-600 px-2 py-1">O‘tkazish</button>
+                </div>
+                <div class="w-full h-1.5 bg-[#E5E7EB] dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="wiz-progress" class="h-full bg-accent rounded-full transition-all duration-300" style="width: 8%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Step Body -->
+        <div id="wiz-body" class="flex-1 max-w-lg w-full mx-auto px-4 py-5 pb-28 overflow-y-auto"></div>
+
+        <!-- Sticky Bottom CTA -->
+        <div id="wiz-footer" class="fixed bottom-0 inset-x-0 bg-[#F7F8F4]/95 dark:bg-[#0E1217]/95 backdrop-blur-md border-t border-[#E5E7EB] dark:border-slate-800 px-4 py-3 pb-safe z-20">
+            <div class="max-w-lg mx-auto">
+                <button id="wiz-next-btn" onclick="wizNext()" class="w-full py-3.5 rounded-2xl bg-accent text-white font-extrabold text-sm shadow-sm transition">Davom etish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. MAIN APP SHELL ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex-col">
+        <!-- Crisp NeatEat Header -->
+        <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-[#E5E7EB] dark:border-slate-800">
+            <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+                <!-- Brand -->
+                <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="setActiveTab('plan')">
+                    <div class="w-9 h-9 rounded-xl bg-accent flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 10.5C18 6 22 3.5 26.5 4C26 8.5 23.5 11 18 10.5Z" fill="white" fill-opacity="0.95"/>
+                            <path d="M18 12C12 12 7.5 16.5 7.5 22.2C7.5 28 11.8 32 18 32C24.2 32 28.5 28 28.5 22.2C28.5 16.5 24 12 18 12Z" fill="white"/>
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-extrabold text-[13px] sm:text-sm tracking-tight text-slate-900 dark:text-white">Nematjon mevaga dayma</div>
+                        <div id="header-store-label" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">🇺🇿 Korzinka</div>
+                    </div>
+                </div>
+
+                <!-- Desktop 3-Tab Nav -->
+                <nav id="desktop-nav" class="hidden sm:flex items-center gap-1 bg-[#F7F8F4] dark:bg-slate-800 p-1 rounded-2xl text-xs font-bold"></nav>
+
+                <!-- Compact UZ / PL Pill Toggle -->
+                <div class="flex items-center gap-0.5 bg-[#F7F8F4] dark:bg-slate-800 p-1 rounded-xl text-[11px] font-bold shrink-0 border border-[#E5E7EB] dark:border-slate-700">
+                    <button id="btn-mkt-UZ" onclick="switchCountry('UZ')" class="px-2 py-1 rounded-lg transition">🇺🇿 so'm</button>
+                    <button id="btn-mkt-PL" onclick="switchCountry('PL')" class="px-2 py-1 rounded-lg transition">🇵🇱 zł</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="main-content" class="flex-1 max-w-4xl w-full mx-auto px-3.5 sm:px-4 py-4 pb-28 sm:pb-12"></main>
+
+        <!-- Mobile 3-Tab Bottom Navigation (Clean & Safe Spacing) -->
+        <nav id="mobile-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-[#E5E7EB] dark:border-slate-800 px-3 pt-2 pb-safe flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"></nav>
+    </div>
+
+    <!-- ==================== 4. NEATEAT RECIPE DETAIL MODAL ==================== -->
+    <div id="recipe-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden items-end sm:items-center justify-center sm:p-4">
+        <div id="recipe-modal-body" class="bg-white dark:bg-slate-900 w-full sm:max-w-lg h-[92vh] sm:h-auto sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-[#E5E7EB] dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col animate-fade"></div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl border border-[#E5E7EB] dark:border-slate-800 p-6 shadow-2xl animate-fade">
+            <h3 class="text-base font-bold mb-1.5">Tasdiqlash</h3>
+            <p id="confirm-msg" class="text-xs text-slate-500 dark:text-slate-400 mb-5"></p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Bekor qilish</button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Tasdiqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+    <input id="json-import-input" type="file" accept="application/json" class="hidden" onchange="handleImportJson(event)">
+
+    <script>
+        // =========================================================================
+        // 1. PHOTO HELPER (UNSPLASH + GRACEFUL FALLBACK)
+        // =========================================================================
+        const U = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=500&q=80`;
+
+        function imgHtml(url, alt, emoji, bgClass, extraClass = '') {
+            return `
+                <div class="relative overflow-hidden ${bgClass} ${extraClass}">
+                    <img src="${url}" alt="${alt}" loading="lazy"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                         class="w-full h-full object-cover">
+                    <div style="display:none;" class="w-full h-full items-center justify-center text-2xl select-none">
+                        <span>${emoji}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 2. TRANSLATIONS & ACCENT THEMES
+        // =========================================================================
+        const T = {
+            uz: {
+                plan: 'Taomnoma', grocery: 'Xaridlar', settings: 'Sozlamalar',
+                readyTitle: 'Haftangiz tayyor!', spentOf: 'BYUDJETDAN SARFLANDI',
+                saved: 'tejaldi', over: 'oshdi', groceryList: "Xaridlar ro'yxati",
+                items: 'mahsulot', fitBudget: 'Byudjetga moslash', swap: 'Almashtirish',
+                all: 'Barchasi', copyTg: 'Nusxalash', addProd: '+ Mahsulot'
+            },
+            pl: {
+                plan: 'Jadłospis', grocery: 'Zakupy', settings: 'Ustawienia',
+                readyTitle: 'Twój tydzień gotowy!', spentOf: 'WYDANO Z BUDŻETU',
+                saved: 'zaoszczędzono', over: 'przekroczono', groceryList: 'Lista zakupów',
+                items: 'produktów', fitBudget: 'Dopasuj budżet', swap: 'Zamień',
+                all: 'Wszystkie', copyTg: 'Kopiuj', addProd: '+ Produkt'
+            },
+            ru: {
+                plan: 'Меню', grocery: 'Покупки', settings: 'Настройки',
+                readyTitle: 'Ваша неделя готова!', spentOf: 'ПОТРАЧЕНО ИЗ БЮДЖЕТА',
+                saved: 'сэкономлено', over: 'превышено', groceryList: 'Список покупок',
+                items: 'продуктов', fitBudget: 'Под бюджет', swap: 'Заменить',
+                all: 'Все', copyTg: 'Копировать', addProd: '+ Продукт'
+            }
+        };
+
+        const ACCENTS = {
+            leaf:    { main: '#6BBF24', hover: '#5AA81C', soft: '#ECFCCB', softDark: 'rgba(107,191,36,0.16)', text: '#3F7D10', label: 'Yashil (NeatEat)' },
+            emerald: { main: '#10B981', hover: '#059669', soft: '#D1FAE5', softDark: 'rgba(16,185,129,0.16)', text: '#047857', label: 'Zumrad' },
+            blue:    { main: '#3B82F6', hover: '#2563EB', soft: '#DBEAFE', softDark: 'rgba(59,130,246,0.16)', text: '#1D4ED8', label: 'Ko‘k' },
+            orange:  { main: '#F59E0B', hover: '#D97706', soft: '#FEF3C7', softDark: 'rgba(245,158,11,0.16)', text: '#B45309', label: 'To‘q sariq' }
+        };
+
+        const DAYS = [
+            { id: 'Du', uz: 'Dushanba', pl: 'Pon', ru: 'Пн' },
+            { id: 'Se', uz: 'Seshanba', pl: 'Wt', ru: 'Вт' },
+            { id: 'Ch', uz: 'Chorshanba', pl: 'Śr', ru: 'Ср' },
+            { id: 'Pa', uz: 'Payshanba', pl: 'Czw', ru: 'Чт' },
+            { id: 'Ju', uz: 'Juma', pl: 'Pt', ru: 'Пт' },
+            { id: 'Sh', uz: 'Shanba', pl: 'Sob', ru: 'Сб' },
+            { id: 'Ya', uz: 'Yakshanba', pl: 'Ndz', ru: 'Вс' }
+        ];
+
+        const MEAL_SLOTS = [
+            { id: 'Nonushta', sub: 'Tez + takroriy', icon: '🥐', bg: 'bg-amber-100 dark:bg-amber-900/40' },
+            { id: 'Tushlik', sub: 'To‘yimli tushlik', icon: '🥗', bg: 'bg-lime-100 dark:bg-lime-900/40' },
+            { id: 'Kechki ovqat', sub: 'Asosiy ovqat', icon: '🍲', bg: 'bg-orange-100 dark:bg-orange-900/40' },
+            { id: 'Tamaddi', sub: 'Qo‘shimcha yengil', icon: '🍎', bg: 'bg-rose-100 dark:bg-rose-900/40' }
+        ];
+
+        const APPLIANCES = [
+            { id: 'Gaz plita', icon: '🔥' },
+            { id: 'Duxovka', icon: '♨️' },
+            { id: 'Mikroto‘lqinli pech', icon: '📻' },
+            { id: 'Air Fryer', icon: '🍟' },
+            { id: 'Blender', icon: '🥤' },
+            { id: 'Multivarka/Qozon', icon: '🥘' }
+        ];
+
+        const DIET_STYLES = [
+            { id: 'Cheklovsiz', sub: 'Hamma taomlar', icon: '🍽️' },
+            { id: 'Yuqori oqsilli', sub: 'Sport va oqsil', icon: '💪' },
+            { id: 'Halol & Milliy', sub: 'An’anaviy taomlar', icon: '🥘' },
+            { id: 'Keto', sub: 'Kam uglevodli', icon: '🥑' },
+            { id: 'Vegetarian', sub: 'Go‘shtsiz', icon: '🥬' },
+            { id: 'O‘rta yer dengizi', sub: 'Baliq va sabzavot', icon: '🫒' },
+            { id: 'Tejamkor talaba', sub: 'Eng arzon menyu', icon: '💰' }
+        ];
+
+        const VIBES = [
+            { id: 'Tez va oson', sub: '15–20 daqiqada tayyor', icon: '⚡' },
+            { id: 'Bir necha kunga', sub: 'Batch cook usuli', icon: '📦' },
+            { id: 'Oilaviy sevimli', sub: 'Hammaga yoqadigan', icon: '👨‍👩‍👧' },
+            { id: 'Milliy klassika', sub: 'Palov, sho‘rva, manti', icon: '🍲' },
+            { id: 'Kletchatkaga boy', sub: 'Sabzavot va donlar', icon: '🌾' },
+            { id: 'Shahobcha aralash', sub: 'Restoran kombolari bilan', icon: '🍔' }
+        ];
+
+        const ALLERGY_CHIPS = ['Sut', 'Tuxum', 'Yong‘oq', 'Baliq', 'Gluten', 'Achchiq', 'Qo‘ziqorin', 'Piyoz', 'Sarimsoq', 'Cho‘chqa go‘shti', 'Pomidor', 'Asal'];
+
+        // =========================================================================
+        // 3. MARKETS (UZ & PL SUPERMARKETS + DINING CHAINS)
+        // =========================================================================
+        const MARKETS = {
+            UZ: {
+                flag: '🇺🇿', name: "O'zbekiston", currency: "so'm", rate: 1,
+                minBudget: 150000, maxBudget: 2500000, stepBudget: 50000, defaultBudget: 450000,
+                supermarkets: [
+                    { id: 'Korzinka', mult: 1.00, icon: '🛒' },
+                    { id: 'Havas', mult: 0.90, icon: '🏪' },
+                    { id: 'Makro', mult: 0.99, icon: '🛍️' },
+                    { id: 'Baraka Market', mult: 0.93, icon: '🧺' },
+                    { id: 'Magnit', mult: 0.94, icon: '🧲' },
+                    { id: 'Carrefour', mult: 1.05, icon: '🏬' },
+                    { id: 'Bi1', mult: 0.91, icon: '1️⃣' },
+                    { id: 'Smart', mult: 0.95, icon: '📱' },
+                    { id: 'Dehqon bozori', mult: 0.85, icon: '🥕' },
+                    { id: 'Uzum Tezkor', mult: 1.04, icon: '🍇' }
+                ],
+                chains: ['Evos', 'Oqtepa Lavash', 'Feed Up', 'Max Way', 'Bellissimo', 'KFC', 'Besh Qozon', 'Rayhon', 'Les Ailes']
+            },
+            PL: {
+                flag: '🇵🇱', name: 'Polska', currency: 'zł', rate: 0.00032,
+                minBudget: 80, maxBudget: 1000, stepBudget: 20, defaultBudget: 220,
+                supermarkets: [
+                    { id: 'Biedronka', mult: 0.93, icon: '🐞' },
+                    { id: 'Lidl', mult: 0.96, icon: '🛒' },
+                    { id: 'Dino', mult: 0.95, icon: '🦖' },
+                    { id: 'Auchan', mult: 0.91, icon: '🐦' },
+                    { id: 'Kaufland', mult: 0.95, icon: '🏬' },
+                    { id: 'Żabka', mult: 1.15, icon: '🐸' },
+                    { id: 'Netto', mult: 0.96, icon: '🛍️' },
+                    { id: 'Carrefour PL', mult: 1.02, icon: '🏪' },
+                    { id: 'Stokrotka', mult: 1.01, icon: '🌼' },
+                    { id: 'Aldi', mult: 0.94, icon: '🧺' },
+                    { id: 'Lewiatan', mult: 1.03, icon: '🏢' },
+                    { id: 'Frisco.pl', mult: 1.06, icon: '🚚' }
+                ],
+                chains: ['Bar Mleczny', "McDonald's", 'KFC', 'Pasibus', 'North Fish', 'Da Grasso', 'Burger King', 'Zahra Kebab']
+            }
+        };
+
+        // =========================================================================
+        // 4. 36 GROCERY PRODUCTS WITH VERIFIED UNSPLASH PHOTOS
+        // =========================================================================
+        const PRODUCTS = {
+            chicken:   { name: 'Tovuq filesi', unit: 'g', cat: "GO'SHT VA TUXUM", pCat: "Go'sht", baseUZS: 54, emoji: '🍗', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1604503468506-a8da13d82791') },
+            beef:      { name: 'Mol go‘shti', unit: 'g', cat: "GO'SHT VA TUXUM", pCat: "Go'sht", baseUZS: 95, emoji: '🥩', bg: 'bg-rose-50 dark:bg-rose-950/40', img: U('1607623814075-e51df1bdc82f') },
+            minced:    { name: 'Qiyma go‘sht', unit: 'g', cat: "GO'SHT VA TUXUM", pCat: "Go'sht", baseUZS: 88, emoji: '🥩', bg: 'bg-red-50 dark:bg-red-950/40', img: U('1602470520998-f4a52199a3d6') },
+            fish:      { name: 'Baliq filesi', unit: 'g', cat: "GO'SHT VA TUXUM", pCat: "Go'sht", baseUZS: 76, emoji: '🐟', bg: 'bg-sky-50 dark:bg-sky-950/40', img: U('1519708227418-c8fd9a32b7a2') },
+            sausage:   { name: 'Kolbasa', unit: 'g', cat: "GO'SHT VA TUXUM", pCat: "Go'sht", baseUZS: 62, emoji: '🌭', bg: 'bg-red-50 dark:bg-red-950/40', img: U('1585325701956-60dd9c8553bc') },
+            eggs:      { name: 'Tuxum', unit: 'dona', cat: "GO'SHT VA TUXUM", pCat: 'Sovutgich', baseUZS: 1700, emoji: '🥚', bg: 'bg-yellow-50 dark:bg-yellow-950/40', img: U('1582722872445-44dc5f7e3c8f') },
+
+            milk:      { name: 'Sut', unit: 'ml', cat: 'SUT MAHSULOTLARI', pCat: 'Sovutgich', baseUZS: 13, emoji: '🥛', bg: 'bg-slate-100 dark:bg-slate-800', img: U('1563636619-e9143da7973b') },
+            tvorog:    { name: 'Tvorog', unit: 'g', cat: 'SUT MAHSULOTLARI', pCat: 'Sovutgich', baseUZS: 44, emoji: '🧀', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1628088062854-d1870b4553da') },
+            yogurt:    { name: 'Tabiiy yogurt', unit: 'g', cat: 'SUT MAHSULOTLARI', pCat: 'Sovutgich', baseUZS: 28, emoji: '🥣', bg: 'bg-blue-50 dark:bg-blue-950/40', img: U('1488477181946-6428a0291777') },
+            cheese:    { name: 'Pishloq', unit: 'g', cat: 'SUT MAHSULOTLARI', pCat: 'Sovutgich', baseUZS: 92, emoji: '🧀', bg: 'bg-yellow-50 dark:bg-yellow-950/40', img: U('1486297678162-eb2a19b0a32d') },
+            butter:    { name: 'Sariyog‘', unit: 'g', cat: 'SUT MAHSULOTLARI', pCat: 'Sovutgich', baseUZS: 110, emoji: '🧈', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1589985270826-4b7bb135bc9d') },
+            cream:     { name: 'Qaymoq', unit: 'g', cat: 'SUT MAHSULOTLARI', pCat: 'Sovutgich', baseUZS: 48, emoji: '🥛', bg: 'bg-slate-100 dark:bg-slate-800', img: U('1563636619-e9143da7973b') },
+
+            potato:    { name: 'Kartoshka', unit: 'g', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 8, emoji: '🥔', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1518977676601-b53f82aba655') },
+            onion:     { name: 'Piyoz', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 1200, emoji: '🧅', bg: 'bg-orange-50 dark:bg-orange-950/40', img: U('1580201092675-a0a6a6cafbb1') },
+            garlic:    { name: 'Sarimsoq', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 1500, emoji: '🧄', bg: 'bg-slate-100 dark:bg-slate-800', img: U('1540148426945-6cf22a6b2383') },
+            carrot:    { name: 'Sabzi', unit: 'g', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 7, emoji: '🥕', bg: 'bg-orange-50 dark:bg-orange-950/40', img: U('1598170845058-32b9d6a5da37') },
+            tomato:    { name: 'Pomidor', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 2800, emoji: '🍅', bg: 'bg-red-50 dark:bg-red-950/40', img: U('1592924357228-91a4daadcfea') },
+            cucumber:  { name: 'Bodring', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 2200, emoji: '🥒', bg: 'bg-emerald-50 dark:bg-emerald-950/40', img: U('1449300079323-02e209d9d3a6') },
+            pepper:    { name: 'Bulg‘or qalampiri', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 3200, emoji: '🫑', bg: 'bg-green-50 dark:bg-green-950/40', img: U('1563565375-f3fdfdbefa83') },
+            broccoli:  { name: 'Brokkoli', unit: 'g', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 32, emoji: '🥦', bg: 'bg-emerald-50 dark:bg-emerald-950/40', img: U('1459411621453-7b03977f4bfc') },
+            greens:    { name: 'Ko‘katlar va salat', unit: 'bog‘', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 3500, emoji: '🥬', bg: 'bg-green-50 dark:bg-green-950/40', img: U('1540420773420-3366772f4999') },
+            avocado:   { name: 'Avokado', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 14000, emoji: '🥑', bg: 'bg-lime-50 dark:bg-lime-950/40', img: U('1523049673857-eb18f1d7b578') },
+            apple:     { name: 'Olma', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 2400, emoji: '🍎', bg: 'bg-red-50 dark:bg-red-950/40', img: U('1560806887-1e4cd0b6cbd6') },
+            banana:    { name: 'Banan', unit: 'dona', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 3400, emoji: '🍌', bg: 'bg-yellow-50 dark:bg-yellow-950/40', img: U('1571771894821-ce9b6c11b08e') },
+            berries:   { name: 'Rezavor mevalar', unit: 'g', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 65, emoji: '🍓', bg: 'bg-pink-50 dark:bg-pink-950/40', img: U('1464965911861-746a04b4bca6') },
+            mushroom:  { name: 'Qo‘ziqorin', unit: 'g', cat: 'SABZAVOT VA MEVA', pCat: 'Sabzavot', baseUZS: 42, emoji: '🍄', bg: 'bg-stone-100 dark:bg-stone-800', img: U('1504545102780-26774c1bb073') },
+
+            rice:      { name: 'Guruch', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 24, emoji: '🍚', bg: 'bg-slate-100 dark:bg-slate-800', img: U('1586201375761-83865001e31c') },
+            buckwheat: { name: 'Grechka', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 19, emoji: '🌾', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1515543904379-3d757afe72e4') },
+            oats:      { name: 'Suli yormasi', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 20, emoji: '🥣', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1517673132405-a56a62b18caf') },
+            pasta:     { name: 'Makaron', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 18, emoji: '🍝', bg: 'bg-yellow-50 dark:bg-yellow-950/40', img: U('1551462147-37885acc36f1') },
+            bread:     { name: 'Non / Tost', unit: 'bo‘lak', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 1200, emoji: '🍞', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1509440159596-0249088772ff') },
+            flour:     { name: 'Un / Xamir', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 12, emoji: '🥟', bg: 'bg-slate-100 dark:bg-slate-800', img: U('1509440159596-0249088772ff') },
+            oil:       { name: 'O‘simlik yog‘i', unit: 'ml', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 22, emoji: '🫒', bg: 'bg-lime-50 dark:bg-lime-950/40', img: U('1474979266404-7eaacbcd87c5') },
+            spices:    { name: 'Ziravorlar va tuz', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 180, emoji: '🧂', bg: 'bg-orange-50 dark:bg-orange-950/40', img: U('1596040033229-a9821ebd058d') },
+            nuts:      { name: 'Yong‘oq', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 115, emoji: '🥜', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1508061253366-f7da158b6d46') },
+            honey:     { name: 'Asal', unit: 'g', cat: 'DON, NON VA ZIRAVORLAR', pCat: 'Zaxira', baseUZS: 95, emoji: '🍯', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1587049352846-4a222e784d38') }
+        };
+
+        // =========================================================================
+        // 5. 26 DIVERSE RECIPES (UZ HOME, HEALTHY, BUDGET, PL & OPTIONAL CHAINS)
+        // =========================================================================
+        const RECIPES = [
+            // NONUSHTA
+            {
+                id: 'r_oats_ban', title: 'Suli bo‘tqasi banan va asal bilan', slot: 'Nonushta', region: 'ALL', prep: 5, cook: 8,
+                kcal: 390, protein: 16, carbs: 62, fat: 9, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Tejamkor talaba', 'Vegetarian'], allergens: ['Sut', 'Asal'],
+                emoji: '🥣', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1517673132405-a56a62b18caf'),
+                ingredients: [{ p: 'oats', a: 70 }, { p: 'milk', a: 200 }, { p: 'banana', a: 1 }, { p: 'honey', a: 10 }],
+                steps: [
+                    { text: 'Sutni kichik idishda qizdirib, suli yormasini soling.', min: 2 },
+                    { text: 'Past olovda 6 daqiqa aralashtirib pishiring.', min: 6 },
+                    { text: 'To‘g‘ralgan banan va asal bilan dasturxonga torting.', min: 0 }
+                ]
+            },
+            {
+                id: 'r_omlet', title: 'Pishloqli va sabzavotli omlet', slot: 'Nonushta', region: 'ALL', prep: 5, cook: 7,
+                kcal: 360, protein: 24, carbs: 18, fat: 20, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'Keto', 'Tejamkor talaba', 'Vegetarian'], allergens: ['Tuxum', 'Sut', 'Pomidor'],
+                emoji: '🍳', bg: 'bg-yellow-50 dark:bg-yellow-950/40', img: U('1525351484163-7529414344d8'),
+                ingredients: [{ p: 'eggs', a: 3 }, { p: 'tomato', a: 1 }, { p: 'cheese', a: 25 }, { p: 'greens', a: 0.3 }, { p: 'oil', a: 10 }],
+                steps: [
+                    { text: 'Tuxumlarni tuz va ko‘kat bilan yaxshilab ko‘pirtiring.', min: 2 },
+                    { text: 'Pomidorni tovada 2 daqiqa qovurib, ustidan tuxum quying.', min: 2 },
+                    { text: 'Pishloq sepib qopqoq ostida 5 daqiqa pishiring.', min: 5 }
+                ]
+            },
+            {
+                id: 'r_tvorog_fruit', title: 'Tvorog, rezavor mevalar va yong‘oq', slot: 'Nonushta', region: 'ALL', prep: 5, cook: 0,
+                kcal: 340, protein: 28, carbs: 32, fat: 10, appliance: 'Mikroto‘lqinli pech',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'Vegetarian', 'O‘rta yer dengizi'], allergens: ['Sut', 'Yong‘oq'],
+                emoji: '🍓', bg: 'bg-pink-50 dark:bg-pink-950/40', img: U('1488477181946-6428a0291777'),
+                ingredients: [{ p: 'tvorog', a: 180 }, { p: 'berries', a: 80 }, { p: 'nuts', a: 15 }],
+                steps: [
+                    { text: 'Tvorogni idishga solib silliq holga keltiring.', min: 0 },
+                    { text: 'Ustiga rezavor mevalar va maydalangan yong‘oq seping.', min: 0 }
+                ]
+            },
+            {
+                id: 'r_avocado_toast', title: 'Avokado va tuxumli tost', slot: 'Nonushta', region: 'ALL', prep: 5, cook: 5,
+                kcal: 410, protein: 19, carbs: 34, fat: 22, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'O‘rta yer dengizi', 'Vegetarian'], allergens: ['Tuxum', 'Gluten'],
+                emoji: '🥑', bg: 'bg-lime-50 dark:bg-lime-950/40', img: U('1525351484163-7529414344d8'),
+                ingredients: [{ p: 'bread', a: 2 }, { p: 'avocado', a: 0.5 }, { p: 'eggs', a: 2 }, { p: 'oil', a: 5 }],
+                steps: [
+                    { text: 'Non bo‘laklarini quruq tovada qarsildoq qilib qizdiring.', min: 2 },
+                    { text: 'Avokadoni ezib non ustiga surting, qovurilgan tuxumni qo‘ying.', min: 3 }
+                ]
+            },
+            {
+                id: 'r_jajecznica', title: 'Jajecznica na maśle (Sariyog‘li tuxum)', slot: 'Nonushta', region: 'PL', prep: 3, cook: 6,
+                kcal: 420, protein: 24, carbs: 26, fat: 24, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'Tejamkor talaba'], allergens: ['Tuxum', 'Sut', 'Gluten'],
+                emoji: '🍳', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1525351484163-7529414344d8'),
+                ingredients: [{ p: 'eggs', a: 3 }, { p: 'butter', a: 15 }, { p: 'cheese', a: 30 }, { p: 'bread', a: 2 }],
+                steps: [
+                    { text: 'Tovada sariyog‘ni eriting.', min: 1 },
+                    { text: 'Tuxumlarni chaqib past olovda doimiy aralashtirib pishiring.', min: 5 }
+                ]
+            },
+            {
+                id: 'r_smoothie', title: 'Banan va yogurtli smuzi', slot: 'Nonushta', region: 'ALL', prep: 4, cook: 0,
+                kcal: 310, protein: 14, carbs: 48, fat: 6, appliance: 'Blender',
+                diets: ['Cheklovsiz', 'Vegetarian', 'Tejamkor talaba'], allergens: ['Sut'],
+                emoji: '🥤', bg: 'bg-purple-50 dark:bg-purple-950/40', img: U('1553530666-ba11a7da3888'),
+                ingredients: [{ p: 'yogurt', a: 200 }, { p: 'banana', a: 1 }, { p: 'berries', a: 60 }],
+                steps: [{ text: 'Barcha masalliqlarni blenderda 1 daqiqa ko‘pirtiring.', min: 1 }]
+            },
+
+            // TUSHLIK
+            {
+                id: 'r_chicken_rice', title: 'Tovuq filesi, guruch va bodring', slot: 'Tushlik', region: 'ALL', prep: 10, cook: 15,
+                kcal: 580, protein: 46, carbs: 64, fat: 13, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'Halol & Milliy', 'Tejamkor talaba'], allergens: [],
+                emoji: '🍗', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1546069901-ba9599a7e63c'),
+                ingredients: [{ p: 'chicken', a: 190 }, { p: 'rice', a: 90 }, { p: 'cucumber', a: 1 }, { p: 'oil', a: 10 }, { p: 'spices', a: 3 }],
+                steps: [
+                    { text: 'Guruchni yuvib tuzli suvda 15 daqiqa qaynating.', min: 15 },
+                    { text: 'Tovuq filesini ziravorlab tovada har tomonini 4 daqiqadan qovuring.', min: 8 },
+                    { text: 'Yangi bodring salati bilan dasturxonga torting.', min: 0 }
+                ]
+            },
+            {
+                id: 'r_palov', title: 'Toshkentcha to‘y palovi', slot: 'Tushlik', region: 'UZ', prep: 15, cook: 35,
+                kcal: 740, protein: 34, carbs: 84, fat: 28, appliance: 'Multivarka/Qozon',
+                diets: ['Cheklovsiz', 'Halol & Milliy', 'Tejamkor talaba'], allergens: ['Piyoz'],
+                emoji: '🥘', bg: 'bg-orange-50 dark:bg-orange-950/40', img: U('1563379091339-03b21ab4a4f8'),
+                ingredients: [{ p: 'beef', a: 140 }, { p: 'rice', a: 110 }, { p: 'carrot', a: 130 }, { p: 'onion', a: 1 }, { p: 'oil', a: 25 }, { p: 'spices', a: 5 }],
+                steps: [
+                    { text: 'Qozonda yog‘ni qizdirib piyoz va go‘shtni qizartirib qovuring.', min: 10 },
+                    { text: 'Sabzi, zira va suv solib zirvakni 15 daqiqa qaynating.', min: 15 },
+                    { text: 'Guruchni solib suvini shimdirib, 15 daqiqa damlang.', min: 15 }
+                ]
+            },
+            {
+                id: 'r_buckwheat_beef', title: 'Grechka va mol go‘shti kotleti', slot: 'Tushlik', region: 'ALL', prep: 10, cook: 20,
+                kcal: 610, protein: 40, carbs: 56, fat: 22, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'Halol & Milliy', 'Tejamkor talaba'], allergens: ['Piyoz'],
+                emoji: '🥩', bg: 'bg-rose-50 dark:bg-rose-950/40', img: U('1529042410759-befb1204b468'),
+                ingredients: [{ p: 'minced', a: 160 }, { p: 'buckwheat', a: 85 }, { p: 'onion', a: 0.5 }, { p: 'oil', a: 15 }],
+                steps: [
+                    { text: 'Grechkani 15 daqiqa past olovda qaynating.', min: 15 },
+                    { text: 'Qiyma va piyozdan kotlet yasab tovada 12 daqiqa pishiring.', min: 12 }
+                ]
+            },
+            {
+                id: 'r_manti', title: 'Uy mantisi (Go‘sht va piyozli)', slot: 'Tushlik', region: 'UZ', prep: 20, cook: 40,
+                kcal: 670, protein: 32, carbs: 76, fat: 24, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Halol & Milliy'], allergens: ['Gluten', 'Piyoz'],
+                emoji: '🥟', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1496116218417-1a781b1c416c'),
+                ingredients: [{ p: 'beef', a: 140 }, { p: 'flour', a: 120 }, { p: 'onion', a: 1.5 }, { p: 'spices', a: 4 }],
+                steps: [
+                    { text: 'Xamirni yupqa yoyib go‘shtli qiymani solib tuging.', min: 15 },
+                    { text: 'Mantiqasqonda 40 daqiqa bug‘da pishiring.', min: 40 }
+                ]
+            },
+            {
+                id: 'r_lagmon', title: 'Qovurma lag‘mon sabzavotli', slot: 'Tushlik', region: 'UZ', prep: 15, cook: 20,
+                kcal: 650, protein: 31, carbs: 78, fat: 22, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Halol & Milliy'], allergens: ['Gluten', 'Piyoz', 'Pomidor'],
+                emoji: '🍜', bg: 'bg-red-50 dark:bg-red-950/40', img: U('1569718212165-3a8278d5f624'),
+                ingredients: [{ p: 'beef', a: 130 }, { p: 'pasta', a: 110 }, { p: 'pepper', a: 1 }, { p: 'tomato', a: 1 }, { p: 'onion', a: 1 }],
+                steps: [
+                    { text: 'Go‘sht va sabzavotlarni baland olovda 12 daqiqa qovuring.', min: 12 },
+                    { text: 'Pishgan lag‘mon bilan aralashtirib 3 daqiqa qizdiring.', min: 3 }
+                ]
+            },
+            {
+                id: 'r_kurczak_brok', title: 'Kurczak z ryżem i brokułami', slot: 'Tushlik', region: 'PL', prep: 8, cook: 15,
+                kcal: 560, protein: 48, carbs: 60, fat: 12, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'O‘rta yer dengizi'], allergens: [],
+                emoji: '🥦', bg: 'bg-emerald-50 dark:bg-emerald-950/40', img: U('1546069901-ba9599a7e63c'),
+                ingredients: [{ p: 'chicken', a: 200 }, { p: 'rice', a: 85 }, { p: 'broccoli', a: 150 }, { p: 'oil', a: 10 }],
+                steps: [
+                    { text: 'Guruchni 15 daqiqa, brokkolini 5 daqiqa qaynating.', min: 15 },
+                    { text: 'Tovuq filesini ziravorlab tovada qovuring.', min: 8 }
+                ]
+            },
+            {
+                id: 'r_schabowy', title: 'Kotlet z kurczaka i ziemniaki', slot: 'Tushlik', region: 'PL', prep: 10, cook: 20,
+                kcal: 680, protein: 38, carbs: 64, fat: 28, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Tejamkor talaba'], allergens: ['Gluten', 'Tuxum'],
+                emoji: '🍽️', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1598515214211-89d3c73ae83b'),
+                ingredients: [{ p: 'chicken', a: 180 }, { p: 'potato', a: 220 }, { p: 'eggs', a: 1 }, { p: 'flour', a: 30 }, { p: 'oil', a: 20 }],
+                steps: [
+                    { text: 'Kartoshkani tozalab tuzli suvda 20 daqiqa qaynating.', min: 20 },
+                    { text: 'Tovuqni tuxum va unga botirib tovada qizartirib pishiring.', min: 10 }
+                ]
+            },
+            {
+                id: 'r_zurek', title: 'Żurek staropolski z jajkiem', slot: 'Tushlik', region: 'PL', prep: 10, cook: 20,
+                kcal: 510, protein: 24, carbs: 46, fat: 24, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Tejamkor talaba'], allergens: ['Tuxum', 'Cho‘chqa go‘shti', 'Gluten'],
+                emoji: '🍲', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1547592166-23ac45744acd'),
+                ingredients: [{ p: 'sausage', a: 110 }, { p: 'potato', a: 160 }, { p: 'eggs', a: 1 }, { p: 'bread', a: 1 }],
+                steps: [
+                    { text: 'Kartoshka va kolbasani bulyonda 15 daqiqa qaynating.', min: 15 },
+                    { text: 'Qaynatilgan tuxum va non bilan dasturxonga torting.', min: 0 }
+                ]
+            },
+
+            // KECHKI OVQAT
+            {
+                id: 'r_chicken_soup', title: 'Tovuq sho‘rva sabzavotli', slot: 'Kechki ovqat', region: 'ALL', prep: 10, cook: 25,
+                kcal: 420, protein: 32, carbs: 42, fat: 12, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Halol & Milliy', 'Tejamkor talaba'], allergens: ['Piyoz'],
+                emoji: '🍲', bg: 'bg-yellow-50 dark:bg-yellow-950/40', img: U('1547592166-23ac45744acd'),
+                ingredients: [{ p: 'chicken', a: 150 }, { p: 'potato', a: 150 }, { p: 'carrot', a: 80 }, { p: 'onion', a: 0.5 }],
+                steps: [
+                    { text: 'Tovuqni suvda 15 daqiqa qaynating.', min: 15 },
+                    { text: 'Kartoshka, sabzi va piyoz qo‘shib yana 15 daqiqa pishiring.', min: 15 }
+                ]
+            },
+            {
+                id: 'r_dimlama', title: 'Sabzavotli dimlama', slot: 'Kechki ovqat', region: 'ALL', prep: 15, cook: 35,
+                kcal: 460, protein: 24, carbs: 52, fat: 16, appliance: 'Multivarka/Qozon',
+                diets: ['Cheklovsiz', 'Halol & Milliy', 'Tejamkor talaba'], allergens: ['Piyoz', 'Pomidor'],
+                emoji: '🥘', bg: 'bg-green-50 dark:bg-green-950/40', img: U('1512058564366-18510be2db19'),
+                ingredients: [{ p: 'beef', a: 110 }, { p: 'potato', a: 180 }, { p: 'carrot', a: 90 }, { p: 'tomato', a: 1 }, { p: 'pepper', a: 1 }],
+                steps: [
+                    { text: 'Go‘sht va barcha sabzavotlarni qozonga qatlamlab tering.', min: 10 },
+                    { text: 'Past olovda qopqog‘ini yopib 35 daqiqa o‘z sharbatida dimlang.', min: 35 }
+                ]
+            },
+            {
+                id: 'r_bolognese', title: 'Makaron bolognese pishloq bilan', slot: 'Kechki ovqat', region: 'ALL', prep: 5, cook: 15,
+                kcal: 590, protein: 34, carbs: 68, fat: 19, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Tejamkor talaba'], allergens: ['Gluten', 'Pomidor', 'Sut'],
+                emoji: '🍝', bg: 'bg-red-50 dark:bg-red-950/40', img: U('1551183053-bf91a1d81141'),
+                ingredients: [{ p: 'pasta', a: 95 }, { p: 'minced', a: 130 }, { p: 'tomato', a: 2 }, { p: 'cheese', a: 20 }],
+                steps: [
+                    { text: 'Makaronni tuzli suvda 8 daqiqa qaynating.', min: 8 },
+                    { text: 'Qiyma va pomidorni 10 daqiqa dimlab makaron bilan aralashtiring.', min: 10 }
+                ]
+            },
+            {
+                id: 'r_caesar', title: 'Tovuqli Sezar salati', slot: 'Kechki ovqat', region: 'ALL', prep: 8, cook: 10,
+                kcal: 450, protein: 38, carbs: 24, fat: 22, appliance: 'Air Fryer',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'Keto', 'O‘rta yer dengizi'], allergens: ['Sut', 'Gluten', 'Pomidor'],
+                emoji: '🥗', bg: 'bg-emerald-50 dark:bg-emerald-950/40', img: U('1550304943-4f24f54ddde9'),
+                ingredients: [{ p: 'chicken', a: 160 }, { p: 'greens', a: 1 }, { p: 'tomato', a: 1 }, { p: 'cheese', a: 30 }, { p: 'bread', a: 1 }],
+                steps: [
+                    { text: 'Tovuq filesini Air Fryer yoki tovada 10 daqiqa pishiring.', min: 10 },
+                    { text: 'Salat bargi, pomidor, qovurilgan non va pishloq bilan aralashtiring.', min: 0 }
+                ]
+            },
+            {
+                id: 'r_baked_fish', title: 'Duxovkada pishgan baliq va kartoshka', slot: 'Kechki ovqat', region: 'ALL', prep: 10, cook: 22,
+                kcal: 490, protein: 41, carbs: 38, fat: 18, appliance: 'Duxovka',
+                diets: ['Cheklovsiz', 'Yuqori oqsilli', 'O‘rta yer dengizi'], allergens: ['Baliq'],
+                emoji: '🐟', bg: 'bg-sky-50 dark:bg-sky-950/40', img: U('1519708227418-c8fd9a32b7a2'),
+                ingredients: [{ p: 'fish', a: 180 }, { p: 'potato', a: 160 }, { p: 'garlic', a: 0.5 }, { p: 'oil', a: 10 }],
+                steps: [
+                    { text: 'Duxovkani 190°C ga qizdiring, baliq va kartoshkaga ziravor seping.', min: 5 },
+                    { text: '22 daqiqa davomida usti qizarguncha pishiring.', min: 22 }
+                ]
+            },
+            {
+                id: 'r_pierogi', title: 'Pierogi ruskie', slot: 'Kechki ovqat', region: 'PL', prep: 5, cook: 10,
+                kcal: 530, protein: 19, carbs: 78, fat: 15, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Tejamkor talaba', 'Vegetarian'], allergens: ['Gluten', 'Sut', 'Piyoz'],
+                emoji: '🥟', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1541696432-82c6da8ce7bf'),
+                ingredients: [{ p: 'flour', a: 130 }, { p: 'potato', a: 160 }, { p: 'tvorog', a: 90 }, { p: 'onion', a: 0.5 }],
+                steps: [
+                    { text: 'Pierogilarni qaynoq tuzli suvda 5 daqiqa pishiring.', min: 5 },
+                    { text: 'Qovurilgan piyoz bilan dasturxonga torting.', min: 3 }
+                ]
+            },
+            {
+                id: 'r_mushroom_pasta', title: 'Qo‘ziqorinli qaymoqli pasta', slot: 'Kechki ovqat', region: 'ALL', prep: 5, cook: 15,
+                kcal: 540, protein: 20, carbs: 66, fat: 21, appliance: 'Gaz plita',
+                diets: ['Cheklovsiz', 'Vegetarian'], allergens: ['Gluten', 'Sut', 'Qo‘ziqorin'],
+                emoji: '🍝', bg: 'bg-stone-100 dark:bg-stone-800', img: U('1473093295043-cdd812d0e601'),
+                ingredients: [{ p: 'pasta', a: 95 }, { p: 'mushroom', a: 120 }, { p: 'cream', a: 60 }, { p: 'cheese', a: 25 }],
+                steps: [
+                    { text: 'Makaronni 8 daqiqa qaynating.', min: 8 },
+                    { text: 'Qo‘ziqorinni qovurib, qaymoq va pishloq qo‘shib aralashtiring.', min: 7 }
+                ]
+            },
+
+            // TAMADDI
+            {
+                id: 'r_snack_apple', title: 'Olma, yogurt va yong‘oq', slot: 'Tamaddi', region: 'ALL', prep: 3, cook: 0,
+                kcal: 240, protein: 11, carbs: 32, fat: 8, appliance: 'Mikroto‘lqinli pech',
+                diets: ['Cheklovsiz', 'Tejamkor talaba', 'Vegetarian'], allergens: ['Sut', 'Yong‘oq'],
+                emoji: '🍎', bg: 'bg-red-50 dark:bg-red-950/40', img: U('1560806887-1e4cd0b6cbd6'),
+                ingredients: [{ p: 'apple', a: 1 }, { p: 'yogurt', a: 140 }, { p: 'nuts', a: 15 }],
+                steps: [{ text: 'Olmani bo‘laklab yogurt va yong‘oq bilan aralashtiring.', min: 0 }]
+            },
+
+            // OPTIONAL DINING CHAINS (UZ & PL)
+            {
+                id: 'c_evos', title: 'Evos Lavash + Choy', slot: 'Tushlik', region: 'UZ', isChain: true, chainName: 'Evos',
+                priceUZS: 36000, prep: 0, cook: 10, kcal: 640, protein: 28, carbs: 66, fat: 26,
+                diets: ['Cheklovsiz'], allergens: ['Gluten'],
+                emoji: '🌯', bg: 'bg-emerald-50 dark:bg-emerald-950/40', img: U('1626700051175-6818013e1d4f'),
+                ingredients: [], steps: [{ text: 'Evos shahobchasidan yoki yetkazib berish orqali buyurtma qiling.', min: 0 }]
+            },
+            {
+                id: 'c_feedup', title: 'Feed Up Burger Kombo', slot: 'Kechki ovqat', region: 'UZ', isChain: true, chainName: 'Feed Up',
+                priceUZS: 44000, prep: 0, cook: 12, kcal: 740, protein: 34, carbs: 68, fat: 34,
+                diets: ['Cheklovsiz'], allergens: ['Gluten'],
+                emoji: '🍔', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1568901346375-23c9450c58cd'),
+                ingredients: [], steps: [{ text: 'Feed Up shahobchasidan tayyor kombo buyurtma qiling.', min: 0 }]
+            },
+            {
+                id: 'c_barmleczny', title: 'Bar Mleczny: Obiad dnia', slot: 'Tushlik', region: 'PL', isChain: true, chainName: 'Bar Mleczny',
+                priceUZS: 54000, prep: 0, cook: 10, kcal: 650, protein: 28, carbs: 82, fat: 20,
+                diets: ['Cheklovsiz', 'Tejamkor talaba'], allergens: ['Gluten'],
+                emoji: '🍽️', bg: 'bg-blue-50 dark:bg-blue-950/40', img: U('1541696432-82c6da8ce7bf'),
+                ingredients: [], steps: [{ text: 'Mahalliy Bar Mleczny oshxonasidan kunlik tushlik.', min: 0 }]
+            },
+            {
+                id: 'c_pasibus', title: 'Pasibus Classic Burger', slot: 'Kechki ovqat', region: 'PL', isChain: true, chainName: 'Pasibus',
+                priceUZS: 92000, prep: 0, cook: 15, kcal: 880, protein: 42, carbs: 74, fat: 42,
+                diets: ['Cheklovsiz'], allergens: ['Gluten'],
+                emoji: '🍔', bg: 'bg-amber-50 dark:bg-amber-950/40', img: U('1568901346375-23c9450c58cd'),
+                ingredients: [], steps: [{ text: 'Pasibus shahobchasidan burger kombo buyurtma qiling.', min: 0 }]
+            }
+        ];
+
+        // =========================================================================
+        // 6. STATE & AUTH PERSISTENCE
+        // =========================================================================
+        const USERS_KEY = 'nmd_neateat_users_v4';
+        const SESSION_KEY = 'nmd_neateat_session_v4';
+
+        function defaultState() {
+            return {
+                onboarded: false,
+                lang: 'uz',
+                country: 'UZ',
+                theme: 'light',
+                accent: 'leaf',
+                planView: 'grid2',     // 'grid2' | 'grid3' | 'list'
+                groceryView: 'grid2',  // 'grid2' | 'grid3' | 'list'
+                allowChains: false,
+                budget: 450000,
+                adults: 1,
+                kids: 0,
+                activeDays: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
+                activeSlots: ['Nonushta', 'Tushlik', 'Kechki ovqat'],
+                appliances: ['Gaz plita', 'Duxovka', 'Mikroto‘lqinli pech', 'Air Fryer', 'Blender', 'Multivarka/Qozon'],
+                dietStyle: 'Cheklovsiz',
+                vibes: ['Tez va oson', 'Oilaviy sevimli'],
+                hasCalTarget: false,
+                bju: { gender: 'male', age: 26, height: 176, weight: 74, activity: 1.55, goal: 'maintain', kcal: 2100, protein: 130, carbs: 230, fat: 65 },
+                exclusions: [],
+                pantry: ['oil', 'spices', 'onion', 'rice'],
+                store: 'Korzinka',
+                customStores: [],
+                favChains: ['Evos', 'Feed Up', 'Besh Qozon', 'Bar Mleczny', 'Pasibus'],
+                activeTab: 'plan',
+                settingsTab: 'ui',
+                dayFilter: 'ALL',
+                budgetDrawerOpen: false,
+                plan: [],
+                bought: {},
+                cooked: {},
+                savedRecipes: [],
+                customGrocery: []
+            };
+        }
+
+        let currentUser = null;
+        let authMode = 'login';
+        let state = defaultState();
+        let wizStep = 1;
+        let wizAllergyQuery = '';
+        let wizPantryQuery = '';
+        let wizPantryCat = 'Barchasi';
+
+        function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); } catch { return {}; } }
+        function saveUsers(u) { try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch {} }
+        function stateKey(login) { return `nmd_neateat_state_${login.toLowerCase().trim()}`; }
+
+        function loadState(login) {
+            try {
+                const raw = localStorage.getItem(stateKey(login));
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    const d = defaultState();
+                    return { ...d, ...p, bju: { ...d.bju, ...(p.bju || {}) } };
+                }
+            } catch {}
+            return defaultState();
+        }
+        function saveState() {
+            if (!currentUser) return;
+            try { localStorage.setItem(stateKey(currentUser.login), JSON.stringify(state)); } catch {}
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const lt = document.getElementById('auth-tab-login');
+            const rt = document.getElementById('auth-tab-register');
+            const nw = document.getElementById('auth-name-wrap');
+            const sb = document.getElementById('auth-submit');
+            document.getElementById('auth-err').classList.add('hidden');
+            if (mode === 'login') {
+                lt.className = 'py-2.5 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs transition';
+                rt.className = 'py-2.5 rounded-xl text-slate-500 dark:text-slate-400 transition';
+                nw.classList.add('hidden');
+                sb.textContent = 'Kirish';
+            } else {
+                rt.className = 'py-2.5 rounded-xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs transition';
+                lt.className = 'py-2.5 rounded-xl text-slate-500 dark:text-slate-400 transition';
+                nw.classList.remove('hidden');
+                sb.textContent = 'Ro‘yxatdan o‘tish';
+            }
+        }
+
+        function togglePassVis(id, btn) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.type = el.type === 'password' ? 'text' : 'password';
+            btn.textContent = el.type === 'password' ? '👁️' : '🙈';
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const login = document.getElementById('auth-login').value.trim().toLowerCase();
+            const pass = document.getElementById('auth-pass').value;
+            const name = document.getElementById('auth-name').value.trim();
+            const err = document.getElementById('auth-err');
+            err.classList.add('hidden');
+
+            const users = getUsers();
+            if (authMode === 'register') {
+                if (users[login]) {
+                    err.textContent = 'Bu login allaqachon ro‘yxatdan o‘tgan.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                const displayName = name || login.split('@')[0] || 'Nematjon';
+                users[login] = { login, name: displayName, pass };
+                saveUsers(users);
+                enterSession({ login, name: displayName, isDemo: false });
+            } else {
+                const u = users[login];
+                if (!u || u.pass !== pass) {
+                    err.textContent = 'Login yoki parol noto‘g‘ri.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                enterSession({ login: u.login, name: u.name, isDemo: false });
+            }
+        }
+
+        function loginDemo() {
+            enterSession({ login: 'demo@nematjon.uz', name: 'Nematjon (Demo)', isDemo: true });
+        }
+
+        function enterSession(userObj) {
+            currentUser = userObj;
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(userObj)); } catch {}
+            state = loadState(userObj.login);
+            applyTheme();
+            document.getElementById('auth-screen').classList.add('hidden');
+
+            if (!state.onboarded) {
+                openWizard(1);
+            } else {
+                if (!state.plan || !state.plan.length) regeneratePlan(false);
+                showMainApp();
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('wizard-screen').classList.add('hidden');
+            document.getElementById('wizard-screen').classList.remove('flex');
+            const sh = document.getElementById('app-shell');
+            sh.classList.remove('hidden');
+            sh.classList.add('flex');
+            render();
+        }
+
+        function logoutUser() {
+            saveState();
+            currentUser = null;
+            try { localStorage.removeItem(SESSION_KEY); } catch {}
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('flex');
+            document.getElementById('wizard-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 7. HELPERS, CURRENCY & THEME
+        // =========================================================================
+        function t(k) { return (T[state.lang] && T[state.lang][k]) || T.uz[k] || k; }
+        function getMarket() { return MARKETS[state.country] || MARKETS.UZ; }
+        function getAllStores() { return [...getMarket().supermarkets, ...(state.customStores || [])]; }
+        function getStore(id = state.store) { return getAllStores().find(s => s.id === id) || getMarket().supermarkets[0]; }
+        function getPortionMult() { return Number((state.adults + state.kids * 0.5).toFixed(2)); }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            if (state.theme === 'dark') html.classList.add('dark');
+            else html.classList.remove('dark');
+            const ac = ACCENTS[state.accent] || ACCENTS.leaf;
+            html.style.setProperty('--accent', ac.main);
+            html.style.setProperty('--accent-hover', ac.hover);
+            html.style.setProperty('--accent-soft', ac.soft);
+            html.style.setProperty('--accent-soft-dark', ac.softDark);
+            html.style.setProperty('--accent-text', ac.text);
+        }
+
+        function formatMoney(uzs) {
+            const m = getMarket();
+            if (state.country === 'UZ') return (Math.round(uzs / 500) * 500).toLocaleString('uz-UZ') + " so'm";
+            return (uzs * m.rate).toFixed(2).replace('.', ',') + ' zł';
+        }
+        function formatBudgetUnits(val) {
+            if (state.country === 'UZ') return Math.round(val).toLocaleString('uz-UZ') + " so'm";
+            return Math.round(val) + ' zł';
+        }
+        function uzsToUnits(uzs) { return state.country === 'UZ' ? Math.round(uzs / 500) * 500 : Math.round(uzs * getMarket().rate); }
+        function unitsToUzs(val) { return state.country === 'UZ' ? val : Math.round(val / getMarket().rate); }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+            clearTimeout(window._toastT);
+            window._toastT = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2200);
+        }
+
+        function switchCountry(code) {
+            if (state.country === code) return;
+            state.country = code;
+            const m = getMarket();
+            state.store = m.supermarkets[0].id;
+            state.budget = m.defaultBudget;
+            regeneratePlan(false);
+            if (!document.getElementById('wizard-screen').classList.contains('hidden')) renderWizardStep();
+            else render();
+            showToast(`${m.flag} ${m.name} (${m.currency})`);
+        }
+
+        // =========================================================================
+        // 8. 12-STEP NEATEAT ONBOARDING WIZARD
+        // =========================================================================
+        function openWizard(step = 1) {
+            wizStep = step;
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('flex');
+            const w = document.getElementById('wizard-screen');
+            w.classList.remove('hidden');
+            w.classList.add('flex');
+            renderWizardStep();
+        }
+
+        function finishWizardNow() {
+            state.onboarded = true;
+            regeneratePlan(false);
+            saveState();
+            showMainApp();
+        }
+
+        function wizPrev() {
+            if (wizStep > 1) { wizStep--; renderWizardStep(); }
+            else if (state.onboarded) { showMainApp(); }
+        }
+
+        function wizNext() {
+            if (wizStep < 11) {
+                wizStep++;
+                renderWizardStep();
+            } else if (wizStep === 11) {
+                wizStep = 12;
+                renderWizardStep();
+                runGenerationAnimation();
+            }
+        }
+
+        function renderWizardStep() {
+            document.getElementById('wiz-progress').style.width = `${Math.round((wizStep / 12) * 100)}%`;
+            document.getElementById('wiz-back-btn').style.visibility = (wizStep === 1 && !state.onboarded) || wizStep === 12 ? 'hidden' : 'visible';
+            document.getElementById('wiz-footer').classList.toggle('hidden', wizStep === 12);
+
+            const nextBtn = document.getElementById('wiz-next-btn');
+            if (wizStep === 1) nextBtn.textContent = 'Do‘konni tasdiqlash';
+            else if (wizStep === 9) nextBtn.textContent = state.exclusions.length ? 'Davom etish' : 'Hozircha o‘tkazib yuborish';
+            else if (wizStep === 10) nextBtn.textContent = state.pantry.length ? `Davom etish (${state.pantry.length} ta)` : 'Hozircha o‘tkazib yuborish';
+            else if (wizStep === 11) nextBtn.textContent = 'Haftalik rejani tuzish →';
+            else nextBtn.textContent = 'Keyingisi';
+
+            const body = document.getElementById('wiz-body');
+            const m = getMarket();
+
+            if (wizStep === 1) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Qayerdan xarid qilasiz?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Narxlar tanlangan davlat va do‘konga moslab hisoblanadi.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-[#E5E7EB] dark:border-slate-800">
+                            <button onclick="switchCountry('UZ')" class="py-2 rounded-xl text-xs font-bold transition ${state.country==='UZ' ? 'bg-accent text-white' : 'text-slate-500'}">🇺🇿 O‘zbekiston (so'm)</button>
+                            <button onclick="switchCountry('PL')" class="py-2 rounded-xl text-xs font-bold transition ${state.country==='PL' ? 'bg-accent text-white' : 'text-slate-500'}">🇵🇱 Polska (zł)</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            ${m.supermarkets.map(s => `
+                                <button onclick="state.store='${s.id}'; renderWizardStep();" class="p-3 rounded-2xl bg-white dark:bg-slate-900 border-2 text-center transition flex flex-col items-center justify-center gap-1.5 ${state.store===s.id ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                    <span class="text-2xl">${s.icon}</span>
+                                    <span class="text-xs font-bold leading-tight">${s.id}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-3.5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <div class="text-xs font-bold">Ovqatlanish shahobchalarini ham qo‘shish</div>
+                                    <div class="text-[11px] text-slate-400">${m.chains.slice(0, 4).join(', ')} va boshqalar</div>
+                                </div>
+                                <button onclick="state.allowChains=!state.allowChains; renderWizardStep();" class="w-11 h-6 rounded-full p-0.5 transition ${state.allowChains ? 'bg-accent' : 'bg-slate-200 dark:bg-slate-700'}">
+                                    <div class="w-5 h-5 rounded-full bg-white transition-transform ${state.allowChains ? 'translate-x-5' : ''}"></div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 2) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Kimlar ovqatlanadi?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Har bir taom oilangiz soniga moslab avtomatik hisoblanadi.</p>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-4 flex items-center justify-between">
+                                <div><div class="font-bold text-sm">Kattalar</div><div class="text-xs text-slate-400">to‘liq porsiya</div></div>
+                                <div class="flex items-center gap-3">
+                                    <button onclick="state.adults=Math.max(1,state.adults-1); renderWizardStep();" class="w-9 h-9 rounded-full bg-[#F7F8F4] dark:bg-slate-800 font-bold text-lg">−</button>
+                                    <span class="font-extrabold text-lg w-5 text-center">${state.adults}</span>
+                                    <button onclick="state.adults=Math.min(10,state.adults+1); renderWizardStep();" class="w-9 h-9 rounded-full bg-slate-900 dark:bg-accent text-white font-bold text-lg">+</button>
+                                </div>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-4 flex items-center justify-between">
+                                <div><div class="font-bold text-sm">Bolalar</div><div class="text-xs text-slate-400">yarim porsiya</div></div>
+                                <div class="flex items-center gap-3">
+                                    <button onclick="state.kids=Math.max(0,state.kids-1); renderWizardStep();" class="w-9 h-9 rounded-full bg-[#F7F8F4] dark:bg-slate-800 font-bold text-lg">−</button>
+                                    <span class="font-extrabold text-lg w-5 text-center">${state.kids}</span>
+                                    <button onclick="state.kids=Math.min(10,state.kids+1); renderWizardStep();" class="w-9 h-9 rounded-full bg-slate-900 dark:bg-accent text-white font-bold text-lg">+</button>
+                                </div>
+                            </div>
+                            <div class="bg-accent-soft rounded-2xl p-4 flex items-center justify-between">
+                                <span class="text-xs font-bold text-accent-strong">Porsiya / ovqat</span>
+                                <span class="text-xl font-black text-accent-strong">${getPortionMult()}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 3) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Qaysi ovqatlar?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Haftalik rejaga qaysi mahal ovqatlarni kiritamiz?</p>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${MEAL_SLOTS.map(s => {
+                                const on = state.activeSlots.includes(s.id);
+                                return `
+                                    <button onclick="toggleSlot('${s.id}', true)" class="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-900 border-2 flex items-center justify-between transition ${on ? 'border-accent' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-11 h-11 rounded-xl ${s.bg} flex items-center justify-center text-xl">${s.icon}</div>
+                                            <div class="text-left">
+                                                <div class="font-bold text-sm">${s.id}</div>
+                                                <div class="text-xs text-slate-400">${s.sub}</div>
+                                            </div>
+                                        </div>
+                                        <div class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold ${on ? 'bg-accent text-white' : 'border-2 border-slate-300 dark:border-slate-600 text-transparent'}">✓</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 4) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Qaysi kunlari pishirasiz?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Faqat siz tanlagan kunlar uchun reja tuzamiz.</p>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5 pt-4">
+                            ${DAYS.map(d => {
+                                const on = state.activeDays.includes(d.id);
+                                return `
+                                    <button onclick="toggleDay('${d.id}', true)" class="py-4 rounded-2xl bg-white dark:bg-slate-900 border-2 flex flex-col items-center gap-2 transition ${on ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                        <span class="text-xs font-extrabold">${d.id}</span>
+                                        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${on ? 'bg-accent text-white' : 'border border-slate-300 text-transparent'}">✓</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div class="text-center text-xs font-bold text-accent-strong pt-2">Haftada ${state.activeDays.length} kun rejalashtirilmoqda</div>
+                    </div>
+                `;
+            } else if (wizStep === 5) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Oshxonangizda nimalar bor?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Faqat bor texnikangizda tayyorlash mumkin bo‘lgan retseptlarni tavsiya qilamiz.</p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            ${APPLIANCES.map(ap => {
+                                const on = state.appliances.includes(ap.id);
+                                return `
+                                    <button onclick="toggleArr('appliances','${ap.id}',true,true)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 flex flex-col items-center gap-2 relative transition ${on ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                        ${on ? `<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-accent text-white text-[10px] flex items-center justify-center font-bold">✓</span>` : ''}
+                                        <span class="text-3xl">${ap.icon}</span>
+                                        <span class="text-xs font-bold text-center">${ap.id}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 6) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Qanday ovqatlanasiz?</h2>
+                            <p class="text-xs text-slate-500 mt-1">O‘zingizga mos ovqatlanish tartibini tanlang.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            ${DIET_STYLES.map(ds => {
+                                const on = state.dietStyle === ds.id;
+                                return `
+                                    <button onclick="state.dietStyle='${ds.id}'; renderWizardStep();" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 text-center flex flex-col items-center gap-1 transition ${on ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                        <span class="text-2xl">${ds.icon}</span>
+                                        <span class="text-xs font-extrabold">${ds.id}</span>
+                                        <span class="text-[11px] text-slate-400">${ds.sub}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 7) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Qanday uslub yoqadi?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Bir nechta variantni tanlashingiz mumkin.</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            ${VIBES.map(v => {
+                                const on = state.vibes.includes(v.id);
+                                return `
+                                    <button onclick="toggleArr('vibes','${v.id}',false,true)" class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 text-center flex flex-col items-center gap-1 transition ${on ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                        <span class="text-2xl">${v.icon}</span>
+                                        <span class="text-xs font-extrabold">${v.id}</span>
+                                        <span class="text-[11px] text-slate-400">${v.sub}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 8) {
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Kaloriya maqsadingiz bormi?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Xohlasangiz oddiy qoldiring yoki kunlik BJU belgilang.</p>
+                        </div>
+                        <div class="space-y-2.5">
+                            <button onclick="state.hasCalTarget=false; renderWizardStep();" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 text-left flex items-center justify-between ${!state.hasCalTarget ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                <div><div class="font-bold text-sm">Yo‘q, oddiy qolsin</div><div class="text-xs text-slate-400">Muvozanatli, to‘yimli ovqatlar. Raqam sanash shart emas.</div></div>
+                                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${!state.hasCalTarget ? 'border-accent bg-accent text-white' : 'border-slate-300'} text-[10px]">●</div>
+                            </button>
+                            <button onclick="state.hasCalTarget=true; renderWizardStep();" class="w-full p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 text-left flex items-center justify-between ${state.hasCalTarget ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                <div><div class="font-bold text-sm">Ha, aniq maqsadim bor</div><div class="text-xs text-slate-400">Kaloriya, oqsil, uglevod va yog‘ni belgilash.</div></div>
+                                <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${state.hasCalTarget ? 'border-accent bg-accent text-white' : 'border-slate-300'} text-[10px]">●</div>
+                            </button>
+                        </div>
+                        ${state.hasCalTarget ? `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-4 space-y-3">
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    <button onclick="state.bju.kcal=1750;state.bju.protein=135;state.bju.carbs=160;state.bju.fat=55;renderWizardStep();" class="py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-[11px] font-bold">Vazn tashlash</button>
+                                    <button onclick="state.bju.kcal=2150;state.bju.protein=130;state.bju.carbs=240;state.bju.fat=65;renderWizardStep();" class="py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-[11px] font-bold">Muvozanat</button>
+                                    <button onclick="state.bju.kcal=2650;state.bju.protein=170;state.bju.carbs=310;state.bju.fat=75;renderWizardStep();" class="py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-[11px] font-bold">Mushak yig‘ish</button>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div><label class="text-[11px] text-slate-400 font-bold">Kaloriya (kkal)</label><input type="number" value="${state.bju.kcal}" onchange="state.bju.kcal=parseInt(this.value,10)||2000" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-sm font-bold"></div>
+                                    <div><label class="text-[11px] text-slate-400 font-bold">Oqsil (g)</label><input type="number" value="${state.bju.protein}" onchange="state.bju.protein=parseInt(this.value,10)||120" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-sm font-bold"></div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (wizStep === 9) {
+                const filtered = ALLERGY_CHIPS.filter(c => c.toLowerCase().includes(wizAllergyQuery.toLowerCase()));
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Allergiya va yoqtirmaydiganlar</h2>
+                            <p class="text-xs text-slate-500 mt-1">Belgilangan mahsulotlar hech qaysi rejaga kiritilmaydi.</p>
+                        </div>
+                        <input type="text" value="${wizAllergyQuery}" oninput="wizAllergyQuery=this.value; renderWizardStep();" placeholder="Mahsulot qidirish..." class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 text-sm outline-none focus:border-accent">
+                        <div class="flex flex-wrap gap-2">
+                            ${filtered.map(a => {
+                                const on = state.exclusions.includes(a);
+                                return `<button onclick="toggleArr('exclusions','${a}',false,true)" class="px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${on ? 'border-accent bg-accent text-white' : 'bg-white dark:bg-slate-900 border-[#E5E7EB] dark:border-slate-800'}">${a}</button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 10) {
+                const cats = ['Barchasi', 'Sabzavot', "Go'sht", 'Sovutgich', 'Zaxira'];
+                const items = Object.entries(PRODUCTS).filter(([id, p]) => {
+                    if (wizPantryCat !== 'Barchasi' && p.pCat !== wizPantryCat) return false;
+                    if (wizPantryQuery && !p.name.toLowerCase().includes(wizPantryQuery.toLowerCase())) return false;
+                    return true;
+                });
+                body.innerHTML = `
+                    <div class="space-y-4 animate-fade">
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Uyda nimalar bor?</h2>
+                            <p class="text-xs text-slate-500 mt-1">Tanlangan mahsulotlar xarid ro‘yxatida 0 ${m.currency} deb hisoblanadi.</p>
+                        </div>
+                        <input type="text" value="${wizPantryQuery}" oninput="wizPantryQuery=this.value; renderWizardStep();" placeholder="Mahsulot qidirish..." class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 text-sm outline-none focus:border-accent">
+                        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                            ${cats.map(c => `<button onclick="wizPantryCat='${c}'; renderWizardStep();" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 ${wizPantryCat===c ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 text-slate-500'}">${c}</button>`).join('')}
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            ${items.map(([id, p]) => {
+                                const on = state.pantry.includes(id);
+                                return `
+                                    <button onclick="toggleArr('pantry','${id}',false,true)" class="p-2 rounded-2xl bg-white dark:bg-slate-900 border-2 text-center transition relative ${on ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                        ${on ? `<span class="absolute top-1.5 right-1.5 z-10 w-5 h-5 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center">✓</span>` : ''}
+                                        ${imgHtml(p.img, p.name, p.emoji, p.bg, 'w-full aspect-square rounded-xl mb-1.5')}
+                                        <div class="text-[11px] font-bold leading-tight truncate">${p.name}</div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 11) {
+                const totalServings = state.activeDays.length * state.activeSlots.length * getPortionMult();
+                const estWeek = Math.round(state.budget * 0.78);
+                const perServing = Math.round(state.budget / Math.max(1, totalServings));
+                const diff = state.budget - estWeek;
+                body.innerHTML = `
+                    <div class="space-y-5 animate-fade text-center">
+                        <div class="text-left">
+                            <h2 class="text-2xl font-extrabold tracking-tight">Haftalik byudjetingiz</h2>
+                            <p class="text-xs text-slate-500 mt-1">${state.adults} katta · ${state.kids} bola · ${state.activeSlots.length} ovqat/kun · ${getPortionMult()} porsiya</p>
+                        </div>
+
+                        <div class="py-2">
+                            <div class="flex items-center justify-center gap-3">
+                                <button onclick="updateBudget(state.budget - ${m.stepBudget}, true)" class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 font-extrabold text-xl">−</button>
+                                <div class="flex items-baseline justify-center">
+                                    <input type="number" value="${state.budget}" step="${m.stepBudget}" onchange="updateBudget(this.value, true)"
+                                           class="w-44 bg-transparent text-center text-4xl font-black tracking-tight outline-none border-b-2 border-transparent focus:border-accent">
+                                    <span class="text-lg font-extrabold text-slate-400 ml-1">${m.currency}</span>
+                                </div>
+                                <button onclick="updateBudget(state.budget + ${m.stepBudget}, true)" class="w-10 h-10 rounded-full bg-white dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 font-extrabold text-xl">+</button>
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-1">haftasiga · aniq raqam kiritish uchun bosing</div>
+                        </div>
+
+                        <div class="px-1">
+                            <input type="range" min="${m.minBudget}" max="${m.maxBudget}" step="${m.stepBudget}" value="${state.budget}" oninput="updateBudget(this.value, true)" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-semibold">
+                                <span>${formatBudgetUnits(m.minBudget)}</span>
+                                <span>${formatBudgetUnits(m.maxBudget)}</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-accent-soft rounded-2xl p-4 text-left border border-accent/20">
+                            <div class="text-xs font-extrabold text-accent-strong">★ Tejamkor zaxira bor</div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${formatBudgetUnits(state.budget)} bu haftalik xarajatlardan (~${formatBudgetUnits(estWeek)}) taxminan ${formatBudgetUnits(diff)} tejamkor zaxira beradi.</div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-3">
+                                <div class="text-sm font-black">${formatBudgetUnits(estWeek)}</div>
+                                <div class="text-[10px] font-bold text-slate-400 mt-0.5">HAFTALIK XARAJAT</div>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-3">
+                                <div class="text-sm font-black">${formatBudgetUnits(perServing)}</div>
+                                <div class="text-[10px] font-bold text-slate-400 mt-0.5">1 PORSIYA NARXI</div>
+                            </div>
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-3">
+                                <div class="text-sm font-black">${Math.round(totalServings)}</div>
+                                <div class="text-[10px] font-bold text-slate-400 mt-0.5">JAMI PORSIYA</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (wizStep === 12) {
+                const steps = [
+                    "Do'kon narxlari tekshirilmoqda...",
+                    "Retseptlar tanlanmoqda...",
+                    "Savat narxi hisoblanmoqda...",
+                    "Byudjet moslashtirilmoqda...",
+                    "Haftalik reja tayyorlanmoqda..."
+                ];
+                body.innerHTML = `
+                    <div class="py-8 flex flex-col items-center justify-center space-y-8 animate-fade">
+                        <!-- Circular Orbit of Fresh Fruits/Veggies -->
+                        <div class="relative w-44 h-44 flex items-center justify-center">
+                            <div class="orbit-ring absolute inset-0">
+                                <span class="orbit-item absolute top-0 left-1/2 -translate-x-1/2 text-2xl">🍅</span>
+                                <span class="orbit-item absolute right-1 top-1/4 text-2xl">🥑</span>
+                                <span class="orbit-item absolute right-1 bottom-1/4 text-2xl">🍋</span>
+                                <span class="orbit-item absolute bottom-0 left-1/2 -translate-x-1/2 text-2xl">🥕</span>
+                                <span class="orbit-item absolute left-1 bottom-1/4 text-2xl">🍎</span>
+                                <span class="orbit-item absolute left-1 top-1/4 text-2xl">🥦</span>
+                            </div>
+                            <div class="w-20 h-20 rounded-3xl bg-accent flex items-center justify-center shadow-md z-10">
+                                <span class="text-4xl">🍏</span>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <div id="gen-title" class="text-base font-extrabold">Do'kon narxlari tekshirilmoqda...</div>
+                        </div>
+
+                        <div class="w-full space-y-2">
+                            ${steps.map((s, i) => `
+                                <div id="gen-step-${i}" class="bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 px-4 py-3 flex items-center gap-3 opacity-40 transition-all duration-300">
+                                    <span id="gen-ic-${i}" class="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center text-[10px] font-bold"></span>
+                                    <span class="text-xs font-semibold">${s}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function runGenerationAnimation() {
+            const labels = [
+                "Do'kon narxlari tekshirilmoqda...",
+                "Retseptlar tanlanmoqda...",
+                "Savat narxi hisoblanmoqda...",
+                "Byudjet moslashtirilmoqda...",
+                "Haftalik reja tayyorlanmoqda..."
+            ];
+            let i = 0;
+            const iv = setInterval(() => {
+                if (i < labels.length) {
+                    const row = document.getElementById(`gen-step-${i}`);
+                    const ic = document.getElementById(`gen-ic-${i}`);
+                    const tit = document.getElementById('gen-title');
+                    if (tit) tit.textContent = labels[i];
+                    if (row) row.classList.remove('opacity-40');
+                    if (ic) {
+                        ic.className = 'w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-[10px] font-bold';
+                        ic.textContent = '✓';
+                    }
+                    i++;
+                } else {
+                    clearInterval(iv);
+                    setTimeout(() => { finishWizardNow(); }, 350);
+                }
+            }, 380);
+        }
+
+        // =========================================================================
+        // 9. MEAL PLANNER & GROCERY ENGINE
+        // =========================================================================
+        function getRecipeCostUZS(rec, storeId = state.store) {
+            const mult = getPortionMult();
+            if (rec.isChain) return Math.round(rec.priceUZS * mult);
+            const sMult = getStore(storeId).mult;
+            let total = 0;
+            rec.ingredients.forEach(ing => {
+                if (!state.pantry.includes(ing.p)) {
+                    const p = PRODUCTS[ing.p];
+                    if (p) total += ing.a * p.baseUZS * mult * sMult;
+                }
+            });
+            return Math.round(total);
+        }
+
+        function getEligibleRecipes(slotName) {
+            let pool = RECIPES.filter(r => {
+                if (r.region !== 'ALL' && r.region !== state.country) return false;
+                if (r.isChain && (!state.allowChains || !state.favChains.includes(r.chainName))) return false;
+                if (!r.isChain && state.appliances.length && !state.appliances.includes(r.appliance)) return false;
+                if (r.allergens.some(a => state.exclusions.includes(a))) return false;
+                return true;
+            });
+            let bySlot = pool.filter(r => r.slot === slotName);
+            let byDiet = bySlot.filter(r => state.dietStyle === 'Cheklovsiz' || r.diets.includes(state.dietStyle));
+            let res = byDiet.length ? byDiet : (bySlot.length ? bySlot : pool);
+            return res.length ? res : RECIPES.filter(r => r.slot === slotName);
+        }
+
+        function regeneratePlan(preserveLocked = true) {
+            const lockedMap = {};
+            if (preserveLocked) state.plan.forEach(s => { if (s.locked) lockedMap[s.uid] = s; });
+
+            const newPlan = [];
+            state.activeDays.forEach((dayId, dIdx) => {
+                state.activeSlots.forEach((slotName, sIdx) => {
+                    const uid = `${dayId}_${slotName}`;
+                    if (lockedMap[uid]) { newPlan.push(lockedMap[uid]); return; }
+                    const pool = getEligibleRecipes(slotName);
+                    const rec = pool[(dIdx * 2 + sIdx) % pool.length] || RECIPES[0];
+                    newPlan.push({ uid, dayId, slotName, recipeId: rec.id, locked: false });
+                });
+            });
+            state.plan = newPlan;
+            saveState();
+        }
+
+        function autoFitToBudget(notify = true) {
+            const targetUZS = unitsToUzs(state.budget);
+            let changed = 0;
+            state.plan.forEach(sl => {
+                if (sl.locked) return;
+                if (computeAnalytics().totalUZS <= targetUZS) return;
+                const pool = getEligibleRecipes(sl.slotName)
+                    .filter(r => !r.isChain)
+                    .sort((a, b) => getRecipeCostUZS(a) - getRecipeCostUZS(b));
+                if (pool.length && pool[0].id !== sl.recipeId) {
+                    sl.recipeId = pool[0].id;
+                    changed++;
+                }
+            });
+            saveState();
+            render();
+            if (notify) showToast(changed ? `Menyu byudjetga moslandi (${changed} ta taom)` : 'Menyu byudjetingizga to‘liq mos!');
+        }
+
+        function updateBudget(newVal, inWizard = false) {
+            const m = getMarket();
+            state.budget = Math.max(m.minBudget, Math.min(m.maxBudget, Number(newVal) || m.defaultBudget));
+            saveState();
+            if (inWizard) renderWizardStep();
+            else render();
+        }
+
+        function swapSlot(uid) {
+            const idx = state.plan.findIndex(s => s.uid === uid);
+            if (idx === -1) return;
+            const sl = state.plan[idx];
+            const pool = getEligibleRecipes(sl.slotName).filter(r => r.id !== sl.recipeId);
+            const next = pool[Math.floor(Math.random() * pool.length)] || RECIPES[0];
+            state.plan[idx] = { ...sl, recipeId: next.id };
+            saveState();
+            render();
+        }
+
+        function toggleLock(uid) {
+            const sl = state.plan.find(s => s.uid === uid);
+            if (!sl) return;
+            sl.locked = !sl.locked;
+            saveState();
+            render();
+        }
+
+        function computeAnalytics(storeId = state.store) {
+            const mult = getPortionMult();
+            const sMult = getStore(storeId).mult;
+            const gMap = {};
+            let homeUZS = 0, chainUZS = 0;
+
+            state.plan.forEach(sl => {
+                const rec = RECIPES.find(r => r.id === sl.recipeId) || RECIPES[0];
+                if (rec.isChain) {
+                    chainUZS += Math.round(rec.priceUZS * mult);
+                } else {
+                    rec.ingredients.forEach(ing => {
+                        const prod = PRODUCTS[ing.p];
+                        if (!prod) return;
+                        const owned = state.pantry.includes(ing.p);
+                        if (!gMap[ing.p]) {
+                            gMap[ing.p] = {
+                                id: ing.p, name: prod.name, unit: prod.unit,
+                                cat: owned ? `UYDA BOR — 0 ${getMarket().currency}` : prod.cat,
+                                img: prod.img, emoji: prod.emoji, bg: prod.bg,
+                                amount: 0, costUZS: 0, owned
+                            };
+                        }
+                        gMap[ing.p].amount += ing.a * mult;
+                        if (!owned) {
+                            const c = Math.round(ing.a * prod.baseUZS * mult * sMult);
+                            gMap[ing.p].costUZS += c;
+                            homeUZS += c;
+                        }
+                    });
+                }
+            });
+
+            state.customGrocery.forEach((c, idx) => {
+                const key = `custom_${idx}`;
+                gMap[key] = {
+                    id: key, name: c.name, unit: 'dona', cat: 'DON, NON VA ZIRAVORLAR',
+                    img: '', emoji: c.emoji || '🛍️', bg: 'bg-slate-100 dark:bg-slate-800',
+                    amount: 1, costUZS: 12000, owned: false, isCustom: true, customIdx: idx
+                };
+                homeUZS += 12000;
+            });
+
+            const items = Object.values(gMap);
+            const totalUZS = homeUZS + chainUZS;
+            const totalUnits = uzsToUnits(totalUZS);
+            const checkedCount = items.filter(i => state.bought[i.id]).length;
+
+            return {
+                totalUZS, homeUZS, chainUZS, totalUnits,
+                diffUnits: state.budget - totalUnits,
+                items,
+                toBuy: items.filter(i => !i.owned),
+                checkedCount
+            };
+        }
+
+        // =========================================================================
+        // 10. VIEW SWITCHER (2x SETKA | 3x SETKA | RO'YXAT) & BUDGET DRAWER
+        // =========================================================================
+        function renderViewSwitcher(modeKey) {
+            const cur = state[modeKey];
+            const btns = [
+                { id: 'grid2', label: '⊞ 2x Setka' },
+                { id: 'grid3', label: '▦ 3x Setka' },
+                { id: 'list',  label: '☰ Ro‘yxat' }
+            ];
+            return `
+                <div class="inline-flex items-center bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 p-1 rounded-2xl text-[11px] font-bold shadow-2xs">
+                    ${btns.map(b => `
+                        <button onclick="state['${modeKey}']='${b.id}'; saveState(); render();"
+                                class="px-2.5 py-1.5 rounded-xl transition ${cur === b.id ? 'bg-accent text-white shadow-2xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'}">
+                            ${b.label}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderQuickBudgetDrawer() {
+            if (!state.budgetDrawerOpen) return '';
+            const m = getMarket();
+            return `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border-2 border-accent p-4 shadow-sm space-y-3 animate-fade">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold">Haftalik byudjetni o‘zgartirish</span>
+                        <button onclick="state.budgetDrawerOpen=false; render();" class="text-xs font-bold text-slate-400 px-2 py-1">✕</button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="updateBudget(state.budget - ${m.stepBudget})" class="w-9 h-9 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 font-extrabold text-base">−</button>
+                            <input type="number" value="${state.budget}" step="${m.stepBudget}" onchange="updateBudget(this.value)"
+                                   class="w-32 px-2.5 py-1.5 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 text-center font-extrabold text-sm outline-none focus:border-accent">
+                            <span class="text-xs font-bold text-slate-400">${m.currency}</span>
+                            <button onclick="updateBudget(state.budget + ${m.stepBudget})" class="w-9 h-9 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 font-extrabold text-base">+</button>
+                        </div>
+                        <button onclick="autoFitToBudget(true)" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold">✨ ${t('fitBudget')}</button>
+                    </div>
+                    <input type="range" min="${m.minBudget}" max="${m.maxBudget}" step="${m.stepBudget}" value="${state.budget}" oninput="updateBudget(this.value)" class="w-full">
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 11. NAVIGATION & MASTER RENDER
+        // =========================================================================
+        function setActiveTab(tab) {
+            state.activeTab = tab;
+            saveState();
+            render();
+        }
+
+        function renderChrome() {
+            const m = getMarket();
+            document.getElementById('header-store-label').textContent = `${m.flag} ${state.store}`;
+
+            const bUZ = document.getElementById('btn-mkt-UZ');
+            const bPL = document.getElementById('btn-mkt-PL');
+            bUZ.className = `px-2 py-1 rounded-lg transition ${state.country === 'UZ' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500'}`;
+            bPL.className = `px-2 py-1 rounded-lg transition ${state.country === 'PL' ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500'}`;
+
+            const tabs = [
+                { id: 'plan', label: t('plan'), icon: '🍽️' },
+                { id: 'grocery', label: t('grocery'), icon: '🛒' },
+                { id: 'settings', label: t('settings'), icon: '⚙️' }
+            ];
+
+            document.getElementById('desktop-nav').innerHTML = tabs.map(tb => `
+                <button onclick="setActiveTab('${tb.id}')" class="px-4 py-1.5 rounded-xl transition ${state.activeTab === tb.id ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs' : 'text-slate-500 dark:text-slate-400'}">
+                    ${tb.icon} ${tb.label}
+                </button>
+            `).join('');
+
+            document.getElementById('mobile-nav').innerHTML = tabs.map(tb => `
+                <button onclick="setActiveTab('${tb.id}')" class="flex flex-col items-center gap-0.5 px-5 py-1 rounded-2xl text-[11px] font-bold transition ${state.activeTab === tb.id ? 'text-accent' : 'text-slate-400 dark:text-slate-500'}">
+                    <span class="text-xl leading-none">${tb.icon}</span>
+                    <span>${tb.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function render() {
+            applyTheme();
+            renderChrome();
+            const main = document.getElementById('main-content');
+            if (state.activeTab === 'plan') main.innerHTML = renderPlanTab();
+            else if (state.activeTab === 'grocery') main.innerHTML = renderGroceryTab();
+            else main.innerHTML = renderSettingsTab();
+        }
+
+        // =========================================================================
+        // 12. TAB 1: "HAFTANGIZ TAYYOR!" (TAOMNOMA) + 2x / 3x SETKA / LIST
+        // =========================================================================
+        function renderPlanTab() {
+            const an = computeAnalytics();
+            const isOver = an.diffUnits < 0;
+            const visibleSlots = state.dayFilter === 'ALL'
+                ? state.plan
+                : state.plan.filter(s => s.dayId === state.dayFilter);
+
+            const gridClass = state.planView === 'grid2'
+                ? 'grid grid-cols-2 sm:grid-cols-3 gap-3'
+                : state.planView === 'grid3'
+                    ? 'grid grid-cols-3 sm:grid-cols-4 gap-2'
+                    : 'space-y-2.5';
+
+            return `
+                <div class="space-y-4 animate-fade">
+                    <div class="flex items-center justify-between">
+                        <h1 class="text-xl sm:text-2xl font-black tracking-tight">${t('readyTitle')}</h1>
+                        <button onclick="regeneratePlan(true); render(); showToast('Yangi menyu tuzildi');" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 text-xs font-bold shadow-2xs">🔄 Yangilash</button>
+                    </div>
+
+                    <!-- EXACT NEATEAT TOP 2-CARD SUMMARY ROW -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- Left Card: Spent of Budget -->
+                        <div onclick="state.budgetDrawerOpen=!state.budgetDrawerOpen; render();" class="cursor-pointer bg-white dark:bg-slate-900 rounded-3xl border border-[#E5E7EB] dark:border-slate-800 p-4 shadow-2xs hover:border-accent transition flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 truncate">${t('spentOf')}</span>
+                                <span class="text-xs text-slate-400" title="Byudjetni tahrirlash">✏️</span>
+                            </div>
+                            <div class="text-lg sm:text-2xl font-black tracking-tight mt-1">${formatMoney(an.totalUZS)}</div>
+                            <div class="text-[11px] text-slate-400 mb-2">/ ${formatBudgetUnits(state.budget)}</div>
+                            <div>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${isOver ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-accent-soft text-accent-strong'}">
+                                    ${isOver ? '⚠️' : '✓'} ${formatBudgetUnits(Math.abs(an.diffUnits))} ${isOver ? t('over') : t('saved')}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Right Card: Grocery List Jump -->
+                        <div onclick="setActiveTab('grocery')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-3xl border border-[#E5E7EB] dark:border-slate-800 p-4 shadow-2xs hover:border-accent transition flex flex-col justify-between">
+                            <div class="w-10 h-10 rounded-2xl bg-accent-soft flex items-center justify-center text-lg">🛒</div>
+                            <div class="mt-3 flex items-end justify-between">
+                                <div>
+                                    <div class="font-extrabold text-sm sm:text-base leading-tight">${t('groceryList')}</div>
+                                    <div class="text-xs text-slate-400 mt-0.5">${an.toBuy.length} ${t('items')}</div>
+                                </div>
+                                <span class="text-slate-400 font-bold text-lg">›</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${renderQuickBudgetDrawer()}
+
+                    <!-- Day Filter Pills & Prominent View Switcher -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                            <button onclick="state.dayFilter='ALL'; saveState(); render();" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${state.dayFilter==='ALL' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 text-slate-500'}">${t('all')}</button>
+                            ${state.activeDays.map(dId => `
+                                <button onclick="state.dayFilter='${dId}'; saveState(); render();" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${state.dayFilter===dId ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 text-slate-500'}">${dId}</button>
+                            `).join('')}
+                        </div>
+                        ${renderViewSwitcher('planView')}
+                    </div>
+
+                    <!-- Meal Cards (Adapts to 2x Setka / 3x Setka / List) -->
+                    <div class="${gridClass}">
+                        ${visibleSlots.map(sl => {
+                            const rec = RECIPES.find(r => r.id === sl.recipeId) || RECIPES[0];
+                            const cost = getRecipeCostUZS(rec);
+                            const totTime = rec.prep + rec.cook;
+
+                            if (state.planView === 'list') {
+                                return `
+                                    <div onclick="openRecipeModal('${sl.uid}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border ${sl.locked ? 'border-accent' : 'border-[#E5E7EB] dark:border-slate-800'} p-2.5 flex items-center gap-3 shadow-2xs hover:border-accent transition">
+                                        ${imgHtml(rec.img, rec.title, rec.emoji, rec.bg, 'w-16 h-16 rounded-2xl shrink-0')}
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${sl.dayId} · ${sl.slotName}</div>
+                                            <div class="font-bold text-sm truncate">${rec.title}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${totTime} min · ${rec.kcal} kcal · <strong class="text-slate-800 dark:text-slate-200">${formatMoney(cost)}</strong></div>
+                                        </div>
+                                        <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                                            <button onclick="swapSlot('${sl.uid}')" class="px-2.5 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-[11px] font-bold flex flex-col items-center leading-none gap-0.5" title="Almashtirish"><span>⇄</span><span class="text-[9px] text-slate-500">Swap</span></button>
+                                            <button onclick="toggleLock('${sl.uid}')" class="w-8 h-9 rounded-xl ${sl.locked ? 'bg-accent-soft text-accent-strong' : 'bg-[#F7F8F4] dark:bg-slate-800 text-slate-400'} text-xs flex items-center justify-center">${sl.locked ? '🔒' : '🔓'}</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+
+                            const isCompact = state.planView === 'grid3';
+                            return `
+                                <div onclick="openRecipeModal('${sl.uid}')" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border ${sl.locked ? 'border-accent' : 'border-[#E5E7EB] dark:border-slate-800'} overflow-hidden shadow-2xs hover:border-accent transition flex flex-col">
+                                    <div class="relative ${isCompact ? 'aspect-square' : 'aspect-[4/3]'} w-full">
+                                        ${imgHtml(rec.img, rec.title, rec.emoji, rec.bg, 'w-full h-full')}
+                                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-white/90 dark:bg-slate-900/90 text-[10px] font-extrabold uppercase">${sl.dayId} · ${isCompact ? sl.slotName.slice(0,4) : sl.slotName}</span>
+                                        <div class="absolute top-2 right-2 flex gap-1" onclick="event.stopPropagation()">
+                                            <button onclick="swapSlot('${sl.uid}')" class="w-7 h-7 rounded-full bg-white/90 dark:bg-slate-900/90 text-xs font-bold shadow-xs flex items-center justify-center" title="Almashtirish">⇄</button>
+                                        </div>
+                                    </div>
+                                    <div class="${isCompact ? 'p-2' : 'p-3'} flex-1 flex flex-col justify-between gap-1.5">
+                                        <div class="font-bold ${isCompact ? 'text-[11px] line-clamp-2' : 'text-xs sm:text-sm line-clamp-2'} leading-snug">${rec.title}</div>
+                                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                                            <span>${totTime}m · ${rec.kcal}k</span>
+                                            <span class="font-extrabold text-slate-900 dark:text-white">${isCompact ? '' : formatMoney(cost)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 13. TAB 2: XARIDLAR (SWITCHABLE 2x SETKA / 3x SETKA / LIST)
+        // =========================================================================
+        function renderGroceryTab() {
+            const an = computeAnalytics();
+            const pct = an.items.length ? Math.round((an.checkedCount / an.items.length) * 100) : 0;
+
+            const grouped = {};
+            an.items.forEach(it => {
+                if (!grouped[it.cat]) grouped[it.cat] = [];
+                grouped[it.cat].push(it);
+            });
+
+            const gridClass = state.groceryView === 'grid2'
+                ? 'grid grid-cols-2 sm:grid-cols-3 gap-2.5'
+                : state.groceryView === 'grid3'
+                    ? 'grid grid-cols-3 sm:grid-cols-4 gap-2'
+                    : 'space-y-2';
+
+            return `
+                <div class="space-y-4 animate-fade">
+                    <!-- Top Summary Card -->
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-[#E5E7EB] dark:border-slate-800 p-4 shadow-2xs space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h1 class="text-xl font-black tracking-tight">${t('groceryList')}</h1>
+                                <div class="text-xs text-slate-500 mt-0.5">${an.toBuy.length} ${t('items')} · ${state.store} · <strong class="text-slate-900 dark:text-white">${formatMoney(an.homeUZS)}</strong></div>
+                            </div>
+                            <button onclick="state.budgetDrawerOpen=!state.budgetDrawerOpen; render();" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent-strong text-xs font-extrabold">✏️ Byudjet</button>
+                        </div>
+
+                        <!-- Checked Progress Bar -->
+                        <div class="space-y-1">
+                            <div class="w-full h-2 bg-[#F7F8F4] dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-accent rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] font-semibold text-slate-400">
+                                <span>Olindi: ${an.checkedCount} / ${an.items.length}</span>
+                                <span>${pct}%</span>
+                            </div>
+                        </div>
+
+                        <!-- Controls Row: View Switcher + Copy -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            ${renderViewSwitcher('groceryView')}
+                            <button onclick="copyTelegramList()" class="px-3.5 py-2 rounded-xl bg-accent text-white text-xs font-bold shadow-2xs">📋 ${t('copyTg')}</button>
+                        </div>
+                    </div>
+
+                    ${renderQuickBudgetDrawer()}
+
+                    <!-- Quick Add Product -->
+                    <div class="flex gap-2">
+                        <input id="custom-g-input" type="text" placeholder="Qo‘shimcha mahsulot qo‘shish..." onkeydown="if(event.key==='Enter')addCustomGrocery()"
+                               class="flex-1 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 focus:border-accent outline-none text-sm">
+                        <button onclick="addCustomGrocery()" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shrink-0">${t('addProd')}</button>
+                    </div>
+
+                    <!-- Categorized Grocery Cards (2x Setka / 3x Setka / Ro'yxat) -->
+                    <div class="space-y-5">
+                        ${Object.entries(grouped).map(([cat, items]) => `
+                            <div class="space-y-2">
+                                <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1">${cat}</h3>
+                                <div class="${gridClass}">
+                                    ${items.map(it => {
+                                        const done = !!state.bought[it.id];
+                                        const amt = Number.isInteger(it.amount) ? it.amount : it.amount.toFixed(1);
+
+                                        if (state.groceryView === 'list') {
+                                            return `
+                                                <div onclick="state.bought['${it.id}']=!state.bought['${it.id}']; saveState(); render();"
+                                                     class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 p-2.5 flex items-center gap-3 transition ${done ? 'opacity-50' : ''}">
+                                                    ${it.img ? imgHtml(it.img, it.name, it.emoji, it.bg, 'w-14 h-14 rounded-xl shrink-0') : `<div class="w-14 h-14 rounded-xl ${it.bg} flex items-center justify-center text-2xl shrink-0">${it.emoji}</div>`}
+                                                    <div class="flex-1 min-w-0">
+                                                        <div class="font-bold text-sm truncate ${done ? 'line-through' : ''}">${it.name}</div>
+                                                        <div class="text-xs text-slate-400">${amt} ${it.unit}</div>
+                                                        <div class="text-xs font-extrabold mt-0.5 ${it.owned ? 'text-accent-strong' : ''}">${it.owned ? '0 ' + getMarket().currency : formatMoney(it.costUZS)}</div>
+                                                    </div>
+                                                    <div class="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-extrabold shrink-0 ${done ? 'bg-accent border-accent text-white' : 'border-slate-300 dark:border-slate-600 text-transparent'}">✓</div>
+                                                </div>
+                                            `;
+                                        }
+
+                                        const is3x = state.groceryView === 'grid3';
+                                        return `
+                                            <div onclick="state.bought['${it.id}']=!state.bought['${it.id}']; saveState(); render();"
+                                                 class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border ${done ? 'border-accent opacity-55' : 'border-[#E5E7EB] dark:border-slate-800'} overflow-hidden shadow-2xs transition flex flex-col">
+                                                <div class="relative ${is3x ? 'aspect-square' : 'aspect-[4/3]'} w-full">
+                                                    ${it.img ? imgHtml(it.img, it.name, it.emoji, it.bg, 'w-full h-full') : `<div class="w-full h-full ${it.bg} flex items-center justify-center text-3xl">${it.emoji}</div>`}
+                                                    <div class="absolute top-2 right-2 w-6 h-6 rounded-full border-2 flex items-center justify-center text-[11px] font-extrabold shadow-xs ${done ? 'bg-accent border-accent text-white' : 'bg-white/90 border-slate-300 text-transparent'}">✓</div>
+                                                </div>
+                                                <div class="${is3x ? 'p-2' : 'p-2.5'} flex-1 flex flex-col justify-between">
+                                                    <div class="font-bold ${is3x ? 'text-[11px]' : 'text-xs'} leading-tight truncate ${done ? 'line-through' : ''}">${it.name}</div>
+                                                    <div class="text-[11px] text-slate-400 mt-0.5">${amt} ${it.unit}</div>
+                                                    <div class="${is3x ? 'text-[11px]' : 'text-xs'} font-extrabold mt-1 ${it.owned ? 'text-accent-strong' : ''}">${it.owned ? '0 ' + getMarket().currency : formatMoney(it.costUZS)}</div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function addCustomGrocery() {
+            const inp = document.getElementById('custom-g-input');
+            const val = (inp?.value || '').trim();
+            if (!val) return;
+            state.customGrocery.push({ name: val, emoji: '🛍️' });
+            saveState();
+            render();
+        }
+
+        function copyTelegramList() {
+            const an = computeAnalytics();
+            const lines = [`🍏 Nematjon mevaga dayma — Xaridlar (${state.store})`, `Jami: ${formatMoney(an.homeUZS)}`, ''];
+            an.toBuy.forEach(i => {
+                const amt = Number.isInteger(i.amount) ? i.amount : i.amount.toFixed(1);
+                lines.push(`☐ ${i.name} — ${amt} ${i.unit} (${formatMoney(i.costUZS)})`);
+            });
+            const ta = document.createElement('textarea');
+            ta.value = lines.join('\n');
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Xaridlar ro‘yxati nusxalandi!');
+        }
+
+        // =========================================================================
+        // 14. EXACT NEATEAT RECIPE DETAIL MODAL (BJU BAR, SCALER, TIMED STEPS)
+        // =========================================================================
+        let modalTab = 'ing';
+        let modalServ = 1;
+        let modalUnitAlt = false;
+        let stepTimerInterval = null;
+        let stepTimerSec = 0;
+
+        function openRecipeModal(uid) {
+            const sl = state.plan.find(s => s.uid === uid);
+            if (!sl) return;
+            modalTab = 'ing';
+            modalServ = getPortionMult();
+            modalUnitAlt = false;
+            clearInterval(stepTimerInterval);
+            renderRecipeModal(sl);
+            const m = document.getElementById('recipe-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeRecipeModal() {
+            clearInterval(stepTimerInterval);
+            const m = document.getElementById('recipe-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function startStepTimer(mins, btnId) {
+            clearInterval(stepTimerInterval);
+            stepTimerSec = mins * 60;
+            const btn = document.getElementById(btnId);
+            stepTimerInterval = setInterval(() => {
+                if (stepTimerSec > 0) {
+                    stepTimerSec--;
+                    if (btn) btn.textContent = `⏱️ ${String(Math.floor(stepTimerSec/60)).padStart(2,'0')}:${String(stepTimerSec%60).padStart(2,'0')}`;
+                } else {
+                    clearInterval(stepTimerInterval);
+                    if (btn) btn.textContent = '✓ Tayyor!';
+                    showToast('Taymer tugadi!');
+                }
+            }, 1000);
+        }
+
+        function renderRecipeModal(sl) {
+            const rec = RECIPES.find(r => r.id === sl.recipeId) || RECIPES[0];
+            const isSaved = state.savedRecipes.includes(rec.id);
+            const isCooked = !!state.cooked[sl.uid];
+            const totMacro = Math.max(1, rec.protein + rec.carbs + rec.fat);
+            const pPct = Math.round((rec.protein / totMacro) * 100);
+            const cPct = Math.round((rec.carbs / totMacro) * 100);
+            const fPct = Math.max(0, 100 - pPct - cPct);
+
+            const box = document.getElementById('recipe-modal-body');
+            box.innerHTML = `
+                <!-- Full-width Photo Header -->
+                <div class="relative h-56 w-full shrink-0">
+                    ${imgHtml(rec.img, rec.title, rec.emoji, rec.bg, 'w-full h-full')}
+                    <button onclick="closeRecipeModal()" class="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-white/90 text-slate-900 font-bold shadow-sm">←</button>
+                    <button onclick="toggleArr('savedRecipes','${rec.id}',false); renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="absolute bottom-3.5 left-3.5 w-9 h-9 rounded-full bg-white/90 text-base shadow-sm">${isSaved ? '❤️' : '🤍'}</button>
+                </div>
+
+                <!-- Scrollable Content -->
+                <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                    <h2 class="text-xl font-black tracking-tight leading-snug">${rec.title}</h2>
+
+                    <!-- 4 NeatEat Action Buttons -->
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <button onclick="toggleArr('savedRecipes','${rec.id}',false); renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="p-2 rounded-2xl bg-[#F7F8F4] dark:bg-slate-800 flex flex-col items-center gap-1 text-[11px] font-bold">
+                            <span>${isSaved ? '🔖' : '📑'}</span><span>Saqlash</span>
+                        </button>
+                        <button onclick="closeRecipeModal(); setActiveTab('plan');" class="p-2 rounded-2xl bg-[#F7F8F4] dark:bg-slate-800 flex flex-col items-center gap-1 text-[11px] font-bold">
+                            <span>📅</span><span>Taomnoma</span>
+                        </button>
+                        <button onclick="closeRecipeModal(); setActiveTab('grocery');" class="p-2 rounded-2xl bg-[#F7F8F4] dark:bg-slate-800 flex flex-col items-center gap-1 text-[11px] font-bold">
+                            <span>🛒</span><span>Xaridlar</span>
+                        </button>
+                        <button onclick="copyTelegramList()" class="p-2 rounded-2xl bg-[#F7F8F4] dark:bg-slate-800 flex flex-col items-center gap-1 text-[11px] font-bold">
+                            <span>📤</span><span>Ulashish</span>
+                        </button>
+                    </div>
+
+                    <!-- BJU · 1 PORSIYA UCHUN -->
+                    <div class="space-y-2">
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">BJU · 1 PORSIYA UCHUN</span>
+                            <span class="text-base font-black">${rec.kcal} <span class="text-xs font-semibold text-slate-400">kcal</span></span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-slate-100 dark:bg-slate-800">
+                            <div class="h-full bg-[#6BBF24]" style="width:${pPct}%"></div>
+                            <div class="h-full bg-orange-400" style="width:${cPct}%"></div>
+                            <div class="h-full bg-amber-300" style="width:${fPct}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            <span><span class="text-[#6BBF24]">●</span> ${rec.protein}g oqsil</span>
+                            <span><span class="text-orange-400">●</span> ${rec.carbs}g uglevod</span>
+                            <span><span class="text-amber-400">●</span> ${rec.fat}g yog‘</span>
+                        </div>
+                    </div>
+
+                    <!-- TAYYORLASH ESLATMASI -->
+                    <div class="bg-[#F7F8F4] dark:bg-slate-800/70 rounded-2xl p-3.5 space-y-2">
+                        <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">Tayyorlash: <strong>${rec.prep} min</strong> &nbsp;|&nbsp; Pishirish: <strong>${rec.cook} min</strong></div>
+                        <button onclick="state.cooked['${sl.uid}']=!state.cooked['${sl.uid}']; saveState(); renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="flex items-center gap-2 text-xs font-bold ${isCooked ? 'text-accent-strong' : 'text-slate-500'}">
+                            <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center text-[10px] ${isCooked ? 'bg-accent border-accent text-white' : 'border-slate-300'}">✓</span>
+                            <span>Tayyorlandi deb belgilash</span>
+                        </button>
+                    </div>
+
+                    <!-- 2-Tab Bar: Masalliqlar | Ko'rsatmalar -->
+                    <div class="grid grid-cols-2 border-b border-[#E5E7EB] dark:border-slate-800 text-xs font-extrabold">
+                        <button onclick="modalTab='ing'; renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="py-2.5 border-b-2 transition ${modalTab==='ing' ? 'border-accent text-slate-900 dark:text-white' : 'border-transparent text-slate-400'}">Masalliqlar</button>
+                        <button onclick="modalTab='steps'; renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="py-2.5 border-b-2 transition ${modalTab==='steps' ? 'border-accent text-slate-900 dark:text-white' : 'border-transparent text-slate-400'}">Ko‘rsatmalar</button>
+                    </div>
+
+                    ${modalTab === 'ing' ? `
+                        <div class="space-y-3">
+                            ${!rec.isChain ? `
+                                <div class="flex items-center justify-between">
+                                    <div class="inline-flex items-center gap-2 bg-[#F7F8F4] dark:bg-slate-800 p-1 rounded-full">
+                                        <button onclick="modalServ=Math.max(0.5,modalServ-0.5); renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="w-7 h-7 rounded-full bg-white dark:bg-slate-700 font-bold">−</button>
+                                        <span class="text-xs font-extrabold px-1">${modalServ} porsiya</span>
+                                        <button onclick="modalServ=Math.min(10,modalServ+0.5); renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="w-7 h-7 rounded-full bg-accent text-white font-bold">+</button>
+                                    </div>
+                                    <button onclick="modalUnitAlt=!modalUnitAlt; renderRecipeModal(state.plan.find(x=>x.uid==='${sl.uid}'));" class="px-3 py-1.5 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-[11px] font-bold">⇄ ${modalUnitAlt ? 'g / ml' : 'qoshiq / dona'}</button>
+                                </div>
+                                <div class="space-y-2.5">
+                                    ${rec.ingredients.map(i => {
+                                        const p = PRODUCTS[i.p];
+                                        if (!p) return '';
+                                        const val = i.a * modalServ;
+                                        const qtyStr = modalUnitAlt && p.unit === 'g'
+                                            ? `${Math.max(1, Math.round(val / 20))} osh q.`
+                                            : `${Number.isInteger(val) ? val : val.toFixed(1)} ${p.unit}`;
+                                        return `
+                                            <div class="flex items-center gap-3 py-1">
+                                                ${imgHtml(p.img, p.name, p.emoji, p.bg, 'w-10 h-10 rounded-xl shrink-0')}
+                                                <div class="text-sm font-semibold"><strong>${qtyStr}</strong> ${p.name}</div>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `<div class="text-xs text-slate-500">Tayyor restoran kombo taomi (${rec.chainName}).</div>`}
+                        </div>
+                    ` : `
+                        <div class="space-y-3">
+                            <div class="text-center text-xs font-bold text-slate-400">▶ Qadamma-qadam pishirish</div>
+                            ${rec.steps.map((st, idx) => `
+                                <div class="flex items-start gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-accent text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                    <div class="flex-1 space-y-1.5">
+                                        <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-200">${st.text}</p>
+                                        ${st.min > 0 ? `<button id="st-btn-${idx}" onclick="startStepTimer(${st.min}, 'st-btn-${idx}')" class="px-2.5 py-1 rounded-lg bg-accent-soft text-accent-strong text-[11px] font-extrabold">⏱️ ${st.min} min taymer</button>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 15. TAB 3: COMPREHENSIVE 6-SECTION SETTINGS HUB (SOZLAMALAR)
+        // =========================================================================
+        function renderSettingsTab() {
+            const secs = [
+                { id: 'ui',     label: '1. Ko‘rinish va Til' },
+                { id: 'family', label: '2. Byudjet va Oila' },
+                { id: 'stores', label: '3. Do‘konlar' },
+                { id: 'pantry', label: '4. Oshxona va Zaxira' },
+                { id: 'bju',    label: '5. Kaloriya va BJU' },
+                { id: 'account',label: '6. Hisob' }
+            ];
+
+            return `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 animate-fade">
+                    <aside class="md:col-span-4 lg:col-span-3">
+                        <div class="flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                            ${secs.map(s => `
+                                <button onclick="state.settingsTab='${s.id}'; saveState(); render();"
+                                        class="px-3.5 py-2.5 rounded-2xl text-left text-xs font-bold whitespace-nowrap transition ${state.settingsTab === s.id ? 'bg-accent text-white shadow-2xs' : 'bg-white dark:bg-slate-900 border border-[#E5E7EB] dark:border-slate-800 text-slate-600 dark:text-slate-300'}">
+                                    ${s.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </aside>
+
+                    <div class="md:col-span-8 lg:col-span-9 bg-white dark:bg-slate-900 rounded-3xl border border-[#E5E7EB] dark:border-slate-800 p-5 space-y-5">
+                        ${state.settingsTab === 'ui' ? renderSetUI() : ''}
+                        ${state.settingsTab === 'family' ? renderSetFamily() : ''}
+                        ${state.settingsTab === 'stores' ? renderSetStores() : ''}
+                        ${state.settingsTab === 'pantry' ? renderSetPantry() : ''}
+                        ${state.settingsTab === 'bju' ? renderSetBju() : ''}
+                        ${state.settingsTab === 'account' ? renderSetAccount() : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetUI() {
+            return `
+                <div class="space-y-5">
+                    <h2 class="text-base font-extrabold border-b border-[#E5E7EB] dark:border-slate-800 pb-3">Ko‘rinish va Til</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-2">Til</label>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                ${[{id:'uz',l:"O'zbekcha"},{id:'pl',l:'Polski'},{id:'ru',l:'Русский'}].map(x => `
+                                    <button onclick="state.lang='${x.id}'; saveState(); render();" class="py-2 rounded-xl text-xs font-bold border ${state.lang===x.id ? 'border-accent bg-accent-soft text-accent-strong' : 'border-[#E5E7EB] dark:border-slate-700'}">${x.l}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-2">Mavzu (Theme)</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button onclick="state.theme='light'; saveState(); render();" class="py-2 rounded-xl text-xs font-bold border ${state.theme==='light' ? 'border-accent bg-accent-soft text-accent-strong' : 'border-[#E5E7EB] dark:border-slate-700'}">☀️ Yorug‘ (NeatEat)</button>
+                                <button onclick="state.theme='dark'; saveState(); render();" class="py-2 rounded-xl text-xs font-bold border ${state.theme==='dark' ? 'border-accent bg-accent-soft text-accent-strong' : 'border-[#E5E7EB] dark:border-slate-700'}">🌙 Tungi</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">Asosiy ko‘rinish (Setka / Ro‘yxat)</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${[{id:'grid2',l:'⊞ 2x Setka'},{id:'grid3',l:'▦ 3x Setka'},{id:'list',l:'☰ Ro‘yxat'}].map(v => `
+                                <button onclick="state.planView='${v.id}'; state.groceryView='${v.id}'; saveState(); render();" class="py-2 rounded-xl text-xs font-bold border ${state.groceryView===v.id ? 'border-accent bg-accent-soft text-accent-strong' : 'border-[#E5E7EB] dark:border-slate-700'}">${v.l}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">Aksent rangi</label>
+                        <div class="flex flex-wrap gap-2">
+                            ${Object.entries(ACCENTS).map(([k, v]) => `
+                                <button onclick="state.accent='${k}'; saveState(); render();" class="px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 ${state.accent===k ? 'border-slate-900 dark:border-white' : 'border-[#E5E7EB] dark:border-slate-700'}">
+                                    <span class="w-3.5 h-3.5 rounded-full" style="background:${v.main}"></span><span>${v.label}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetFamily() {
+            const m = getMarket();
+            return `
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between border-b border-[#E5E7EB] dark:border-slate-800 pb-3">
+                        <h2 class="text-base font-extrabold">Byudjet va Oila</h2>
+                        <button onclick="openWizard(1)" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent-strong text-xs font-bold">🪄 Qayta sozlash (Wizard)</button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-bold"><span class="text-slate-400">Haftalik byudjet</span><span>${formatBudgetUnits(state.budget)}</span></div>
+                        <input type="range" min="${m.minBudget}" max="${m.maxBudget}" step="${m.stepBudget}" value="${state.budget}" oninput="updateBudget(this.value)" class="w-full">
+                        <button onclick="autoFitToBudget(true)" class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold">✨ Byudjetga moslash</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-bold">Kattalar</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="state.adults=Math.max(1,state.adults-1); saveState(); render();" class="w-7 h-7 rounded-lg bg-[#F7F8F4] dark:bg-slate-800 font-bold">−</button>
+                                <span class="text-sm font-extrabold">${state.adults}</span>
+                                <button onclick="state.adults=Math.min(10,state.adults+1); saveState(); render();" class="w-7 h-7 rounded-lg bg-accent text-white font-bold">+</button>
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 flex items-center justify-between">
+                            <span class="text-xs font-bold">Bolalar</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="state.kids=Math.max(0,state.kids-1); saveState(); render();" class="w-7 h-7 rounded-lg bg-[#F7F8F4] dark:bg-slate-800 font-bold">−</button>
+                                <span class="text-sm font-extrabold">${state.kids}</span>
+                                <button onclick="state.kids=Math.min(10,state.kids+1); saveState(); render();" class="w-7 h-7 rounded-lg bg-accent text-white font-bold">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-2">Faol kunlar</label>
+                        <div class="grid grid-cols-7 gap-1.5">
+                            ${DAYS.map(d => `<button onclick="toggleDay('${d.id}')" class="py-2 rounded-xl text-xs font-bold border ${state.activeDays.includes(d.id) ? 'border-accent bg-accent text-white' : 'border-[#E5E7EB] dark:border-slate-700'}">${d.id}</button>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetStores() {
+            const m = getMarket();
+            const stores = getAllStores();
+            const compared = stores.map(s => ({ ...s, cost: computeAnalytics(s.id).homeUZS })).sort((a,b) => a.cost - b.cost);
+            return `
+                <div class="space-y-5">
+                    <h2 class="text-base font-extrabold border-b border-[#E5E7EB] dark:border-slate-800 pb-3">Do‘konlar va Shahobchalar (${m.flag})</h2>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${stores.map(s => `<button onclick="state.store='${s.id}'; saveState(); render();" class="px-3 py-2 rounded-xl text-xs font-bold border ${state.store===s.id ? 'border-accent bg-accent text-white' : 'border-[#E5E7EB] dark:border-slate-700'}">${s.id}</button>`).join('')}
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-400">Savat narxi taqqoslash</div>
+                        ${compared.slice(0, 6).map(c => `
+                            <div class="flex justify-between text-xs py-1.5 border-b border-[#E5E7EB]/60 dark:border-slate-800">
+                                <span class="font-semibold">${c.id} ${c.id===state.store ? '<span class="text-accent-strong">(Faol)</span>' : ''}</span>
+                                <span class="font-extrabold">${formatMoney(c.cost)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-xs font-bold">Restoran va fast-food kombolarini yoqish</span>
+                        <button onclick="state.allowChains=!state.allowChains; regeneratePlan(true); render();" class="w-11 h-6 rounded-full p-0.5 transition ${state.allowChains ? 'bg-accent' : 'bg-slate-200 dark:bg-slate-700'}">
+                            <div class="w-5 h-5 rounded-full bg-white transition-transform ${state.allowChains ? 'translate-x-5' : ''}"></div>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetPantry() {
+            return `
+                <div class="space-y-5">
+                    <h2 class="text-base font-extrabold border-b border-[#E5E7EB] dark:border-slate-800 pb-3">Oshxona va Uyda Bor Mahsulotlar</h2>
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        ${Object.entries(PRODUCTS).map(([id, p]) => {
+                            const on = state.pantry.includes(id);
+                            return `
+                                <button onclick="toggleArr('pantry','${id}',false)" class="p-1.5 rounded-2xl border-2 text-center transition ${on ? 'border-accent bg-accent-soft' : 'border-[#E5E7EB] dark:border-slate-800'}">
+                                    ${imgHtml(p.img, p.name, p.emoji, p.bg, 'w-full aspect-square rounded-xl mb-1')}
+                                    <div class="text-[11px] font-bold truncate">${p.name}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetBju() {
+            const p = state.bju;
+            return `
+                <div class="space-y-5">
+                    <h2 class="text-base font-extrabold border-b border-[#E5E7EB] dark:border-slate-800 pb-3">Kaloriya va BJU Maqsad</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div><label class="text-[11px] text-slate-400 font-bold">Kaloriya</label><input type="number" value="${p.kcal}" onchange="state.bju.kcal=parseInt(this.value,10)||2000; saveState();" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-xs font-bold"></div>
+                        <div><label class="text-[11px] text-slate-400 font-bold">Oqsil (g)</label><input type="number" value="${p.protein}" onchange="state.bju.protein=parseInt(this.value,10)||120; saveState();" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-xs font-bold"></div>
+                        <div><label class="text-[11px] text-slate-400 font-bold">Uglevod (g)</label><input type="number" value="${p.carbs}" onchange="state.bju.carbs=parseInt(this.value,10)||220; saveState();" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-xs font-bold"></div>
+                        <div><label class="text-[11px] text-slate-400 font-bold">Yog‘ (g)</label><input type="number" value="${p.fat}" onchange="state.bju.fat=parseInt(this.value,10)||65; saveState();" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 text-xs font-bold"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSetAccount() {
+            return `
+                <div class="space-y-5">
+                    <h2 class="text-base font-extrabold border-b border-[#E5E7EB] dark:border-slate-800 pb-3">Hisob va Ma’lumotlar</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="text-xs text-slate-400">Ism</label><input id="set-prof-name" type="text" value="${currentUser?.name || ''}" class="w-full mt-1 px-3 py-2 rounded-xl bg-[#F7F8F4] dark:bg-slate-800 border border-[#E5E7EB] dark:border-slate-700 text-xs font-bold"></div>
+                        <div><label class="text-xs text-slate-400">Login</label><input type="text" value="${currentUser?.login || ''}" disabled class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/50 text-xs text-slate-400"></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="saveProfileName()" class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold">Ismni saqlash</button>
+                        <button onclick="exportJson()" class="px-3.5 py-2 rounded-xl border border-[#E5E7EB] dark:border-slate-700 text-xs font-bold">Eksport JSON</button>
+                        <button onclick="document.getElementById('json-import-input').click()" class="px-3.5 py-2 rounded-xl border border-[#E5E7EB] dark:border-slate-700 text-xs font-bold">Import JSON</button>
+                        <button onclick="askConfirm('Barcha sozlamalarni boshlang‘ich holatga qaytarasizmi?', resetAllData)" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold">Tozalash</button>
+                        <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold ml-auto">Chiqish</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleDay(id, inWiz = false) {
+            if (state.activeDays.includes(id)) { if (state.activeDays.length > 1) state.activeDays = state.activeDays.filter(x => x !== id); }
+            else { const o = DAYS.map(d => d.id); state.activeDays = [...state.activeDays, id].sort((a,b) => o.indexOf(a)-o.indexOf(b)); }
+            if (inWiz) renderWizardStep(); else { regeneratePlan(true); render(); }
+        }
+        function toggleSlot(id, inWiz = false) {
+            const o = MEAL_SLOTS.map(s => s.id);
+            if (state.activeSlots.includes(id)) { if (state.activeSlots.length > 1) state.activeSlots = state.activeSlots.filter(x => x !== id); }
+            else { state.activeSlots = [...state.activeSlots, id].sort((a,b) => o.indexOf(a)-o.indexOf(b)); }
+            if (inWiz) renderWizardStep(); else { regeneratePlan(true); render(); }
+        }
+        function toggleArr(key, val, keepOne, inWiz = false) {
+            if (state[key].includes(val)) {
+                if (!keepOne || state[key].length > 1) state[key] = state[key].filter(x => x !== val);
+            } else {
+                state[key].push(val);
+            }
+            saveState();
+            if (inWiz) renderWizardStep(); else render();
+        }
+
+        function saveProfileName() {
+            const val = (document.getElementById('set-prof-name')?.value || '').trim();
+            if (!val || !currentUser) return;
+            currentUser.name = val;
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser)); } catch {}
+            showToast('Ism saqlandi');
+        }
+        function exportJson() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'nematjon-mevaga-dayma.json'; a.click();
+            URL.revokeObjectURL(url);
+        }
+        function handleImportJson(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                try { state = { ...defaultState(), ...JSON.parse(r.result), onboarded: true }; saveState(); render(); showToast('Import qilindi'); }
+                catch { showToast('Noto‘g‘ri fayl'); }
+            };
+            r.readAsText(f);
+        }
+        function resetAllData() { state = defaultState(); state.onboarded = true; regeneratePlan(false); render(); showToast('Tiklandi'); }
+
+        function askConfirm(msg, onOk) {
+            document.getElementById('confirm-msg').textContent = msg;
+            document.getElementById('confirm-ok-btn').onclick = () => { closeConfirmModal(); onOk(); };
+            const m = document.getElementById('confirm-modal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeConfirmModal() {
+            const m = document.getElementById('confirm-modal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        ['recipe-modal', 'confirm-modal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', function(e) {
+                if (e.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); }
+            });
+        });
+
+        window.onload = function() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                if (raw) {
+                    const u = JSON.parse(raw);
+                    if (u && u.login) { enterSession(u); return; }
+                }
+            } catch {}
+        };
+    </script>
+</body>
+</html>
